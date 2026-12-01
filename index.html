@@ -62,10 +62,10 @@ body{background:var(--dark);color:#fff;min-height:100vh;padding-bottom:90px}
 <div class="card">
 <h3 class="gold">Quick Setup Checklist</h3>
 <div style="font-size:13px;margin-top:8px;line-height:1.8">
-• Permissions → Location Always, Camera, Mic, Notifications ✅<br>
-• Battery → Unrestricted / Never Sleeping ✅<br>
-• Manage unused apps → OFF ✅<br>
-• Lock app in recent apps (tap lock icon) ✅<br>
+- Permissions → Location Always, Camera, Mic, Notifications ✅<br>
+- Battery → Unrestricted / Never Sleeping ✅<br>
+- Manage unused apps → OFF ✅<br>
+- Lock app in recent apps (tap lock icon) ✅<br>
 </div>
 </div>
 </div>
@@ -85,10 +85,10 @@ body{background:var(--dark);color:#fff;min-height:100vh;padding-bottom:90px}
 <button class="btn btn-gold" style="flex:1" onclick="simulateVol('UP')">🔼 UP <span id="upCount">0/8</span></button>
 <button class="btn btn-gold" style="flex:1" onclick="simulateVol('DOWN')">🔽 DOWN <span id="downCount">0/8</span></button>
 </div>
-<button class="btn btn-green" onclick="testShake()">📱 Shake Test 3X</button>
+<button class="btn btn-green" onclick="testShakeManual()">📱 Shake Test 3X</button>
 <button class="btn btn-dark" onclick="resetCounters()">Reset</button>
 <div class="log" id="volLog">Volume Log: Armed
-Shake: Armed - AUTO ON - Just Shake Phone</div>
+Shake: Armed - AUTO ON - Just Shake Phone, No OK Button</div>
 </div>
 <div class="card">
 <h3 class="gold" style="text-align:center">🛡️ Auto Alert</h3>
@@ -123,6 +123,10 @@ Shake: Armed - AUTO ON - Just Shake Phone</div>
 <p style="text-align:center;color:var(--pink);font-size:13px">🔒 Enter PIN to unlock Vault</p>
 </div>
 <div id="vaultOpen" class="hidden">
+<!-- VAULT FILE FALLBACK - WORKS IN WebIntoApp -->
+<input type="file" id="vaultPhotoInput" accept="image/*" capture="environment" style="display:none">
+<input type="file" id="vaultVideoInput" accept="video/*" capture="environment" style="display:none">
+<input type="file" id="vaultAudioInput" accept="audio/*" capture="microphone" style="display:none">
 <div id="vaultStatus" class="badge" style="width:100%;text-align:center;padding:10px">Ready to record proof</div>
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0">
 <button class="btn btn-gold" onclick="takeProofPhoto()">📸<br>Photo</button>
@@ -186,7 +190,6 @@ let vaultPinStored = localStorage.getItem('fg_vault_pin')||'';
 let isVaultUnlocked = false;
 let isSOSActive = false;
 let liveSOSInterval = null;
-// ===== TODAY FIX: EFFECTIVE USER + PAID CHECK - WORKS EVEN IF LOGGED OUT =====
 function fgGetEffectiveUser(){
   if(user && user.name) return user;
   try{ let u=JSON.parse(localStorage.getItem('fg_user')||'null'); if(u && u.name) return u; }catch(e){}
@@ -239,7 +242,6 @@ function resetSOS(){
 }
 function iAmSafe(){
   if(!confirm('Are you SAFE now? This will STOP location sharing and tell Guard to STOP coming.')) return;
-  // Send SAFE to Guard App - STOPS Guard
   fgSendToGuard('I AM SAFE - STOP COMING', 'SAFE - STOP COMING');
   let eu=fgGetEffectiveUser();
   let safeMsg=`🛑 STOP! I'M SAFE NOW! ✅ Please STOP coming, I am safe. - ${eu?eu.name:''} - Location: https://maps.google.com/?q=${currentLoc.lat},${currentLoc.lng}`;
@@ -308,7 +310,6 @@ function showTab(t){
  const map={home:0,sos:1,circle:2,vault:3,ai:4,pay:5}; const items=document.querySelectorAll('.nav-item'); if(items[map[t]]) items[map[t]].classList.add('active');
  if(t==='vault') renderVault();
 }
-// FIXED LOGOUT - KEEPS PAID MEMORY SO SHAKE STILL WORKS IF LOGGED OUT
 function logout(){ if(confirm('Logout? Your SOS will STILL work because you PAID before - we keep your paid memory.')){ let keep=localStorage.getItem('fg_user'); if(keep) localStorage.setItem('fg_last_user', keep); localStorage.removeItem('fg_user'); location.reload(); } }
 function saveCircle(){
  const c1n=document.getElementById('c1Name').value; const c1p=document.getElementById('c1Phone').value;
@@ -318,7 +319,6 @@ function saveCircle(){
  document.getElementById('circleLog').innerText=`Saved: ${c1n} ${c1p}, ${c2n} ${c2p}`;
  alert('Circle saved!'); showTab('sos');
 }
-// PAYFAST - YOUR REAL KEYS - FIXED FROM hidden
 function pay(){ window.open('https://www.payfast.co.za/eng/process?merchant_id=37833541&merchant_key=vvzu6mvd6bfvg&amount=50.00&item_name='+encodeURIComponent('Feminist-Guard Premium')+'&return_url='+encodeURIComponent(location.href.split('?')[0]+'?paid=true')+'&cancel_url='+encodeURIComponent(location.href.split('?')[0]+'?cancel=true')+'&email_confirmation=1&m_payment_id=FG-'+Date.now(),'_blank'); }
 let currentLoc={lat:-25.5738966,lng:28.0563118, link:'https://maps.google.com/?q=-25.5738966,28.0563118'};
 async function getLocation(){
@@ -344,14 +344,34 @@ function simulateVol(dir){
  document.getElementById('volLog').innerText='Volume Log: Armed\n'+volLog.slice(-8).join('\n');
 }
 document.addEventListener('keydown', (e)=>{ if(e.key==='AudioVolumeUp'||e.key==='VolumeUp'){ e.preventDefault(); simulateVol('UP'); } if(e.key==='AudioVolumeDown'||e.key==='VolumeDown'){ simulateVol('DOWN'); } });
-let shakeCount=0, lastShake=0;
-function testShake(){ shakeCount++; const now=Date.now(); if(now-lastShake>2000) shakeCount=1; lastShake=now; if(shakeCount>=3){ triggerSOS('SHAKE 3X'); shakeCount=0; alert('Shake detected! SOS triggered'); } else { alert(`Shake ${shakeCount}/3 — Shake again quickly`); } }
-// ===== SHAKE - RESTORED EXACTLY AS v38 WORKING VERSION - DO NOT CHANGE =====
-// WebIntoApp only understands accelerationIncludingGravity + force > 25
+let shakeCount=0, lastShake=0, lastShakeShown=0;
+// FIXED SHAKE - NO ALERT, NO OK BUTTON - Shake 3X straight to GREEN
+function testShake(){
+  const now = Date.now();
+  if(now - lastShake > 2000) shakeCount = 0;
+  if(now - lastShakeShown < 600) return;
+  lastShakeShown = now;
+  lastShake = now;
+  shakeCount++;
+  let vl = document.getElementById('volLog');
+  if(vl) vl.innerText = 'Shake: ' + shakeCount + '/3 - Keep shaking! NO NEED TO PRESS OK';
+  let ss = document.getElementById('sosStatus');
+  if(ss && !isSOSActive) { ss.innerText = 'Shake ' + shakeCount + '/3 - Keep shaking!'; }
+  if(shakeCount >= 3){
+    shakeCount = 0;
+    triggerSOS('SHAKE 3X');
+  }
+}
+function testShakeManual(){
+  // Manual test button - simulates 1 shake, but NO alert blocking
+  testShake();
+  // If user taps button 3 times quickly, it will trigger. For instant test, if they want immediate SOS:
+  // Do NOT auto-trigger on single tap - they must tap 3X like real shake
+}
+// v38 WORKING SHAKE - accelerationIncludingGravity + force > 25 - DO NOT CHANGE
 window.addEventListener('devicemotion', (e)=>{ const acc=e.accelerationIncludingGravity; if(!acc) return; const force=Math.sqrt(acc.x*acc.x+acc.y*acc.y+acc.z*acc.z); if(force>25){ testShake(); } });
 function resetCounters(){ up=0; down=0; shakeCount=0; document.getElementById('upCount').innerText='0/8'; document.getElementById('downCount').innerText='0/8'; volLog=[]; document.getElementById('volLog').innerText='Volume Log: Armed\nShake: Armed - AUTO ON'; }
 async function triggerSOS(source){
- // TODAY FIX: BLOCK if never created account + never paid - but ALLOW if previously paid even if logged out
  if(!fgIsPaidClient()){
    alert('❌ SOS BLOCKED - You must CREATE ACCOUNT + PAY R50 first. SOS is only for paid clients. If you paid before but logged out, it will still work - check if your 31 days expired.');
    return;
@@ -362,7 +382,6 @@ async function triggerSOS(source){
  let eu=fgGetEffectiveUser();
  const name=eu?eu.name:'User'; const idLast=eu?eu.last4:'****';
  const msg=`🚨 FEMINIST-GUARD v38 PANIC! I need help! Source: ${source}. Live: ${currentLoc.link} Lat ${currentLoc.lat} Lng ${currentLoc.lng} Time ${timeStr} From ${name} ID ****${idLast}`;
- // GREEN - STAYS GREEN UNTIL I AM SAFE
  isSOSActive=true;
  localStorage.setItem('fg_sos_active', JSON.stringify({active:true, start:Date.now()}));
  let hb=document.getElementById('holdBtn'); if(hb){ hb.classList.add('green'); hb.innerHTML='✅<br>SENT<br>LOCATION'; }
@@ -372,9 +391,7 @@ async function triggerSOS(source){
  document.getElementById('autoMsg').innerText=msg;
  document.getElementById('autoLog').innerText+=`\n${timeStr} - TRIGGER ${source} to ${circle?circle.c1p+', '+(circle.c2p||''):'No circle'}`;
  document.getElementById('sosStatus').innerText='SOS Auto-Sent ✅ - STAYS GREEN until I AM SAFE'; document.getElementById('sosStatus').className='btn btn-green';
- // SEND TO GUARD APP FIRST (Firestore)
  fgSendToGuard(source);
- // LIVE LOCATION every 30 sec while GREEN
  if(liveSOSInterval) clearInterval(liveSOSInterval);
  liveSOSInterval=setInterval(async ()=>{
    if(!isSOSActive) return;
@@ -407,21 +424,38 @@ function setVaultPin(){
  renderVault();
 }
 let mediaRecorder, audioChunks=[], isRecordingAudio=false, currentStream=null;
+// ===== VAULT FIX - Use phone camera app via file input - WORKS IN WebIntoApp =====
 async function takeProofPhoto(){
  if(!isVaultUnlocked){ alert('Unlock Vault with PIN first'); return; }
- try{
-   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false});
-   const video=document.getElementById('vaultPreview'); video.srcObject=stream; video.style.display='block'; await video.play();
-   setTimeout(()=>{
-     const canvas=document.createElement('canvas'); canvas.width=640; canvas.height=480;
-     canvas.getContext('2d').drawImage(video,0,0);
-     const data=canvas.toDataURL('image/jpeg',0.7);
-     stream.getTracks().forEach(t=>t.stop()); video.style.display='none';
-     saveToVault({type:'photo', data, time:new Date().toISOString(), loc:currentLoc.link});
-     document.getElementById('vaultStatus').innerText='✅ Photo saved (encrypted, not in gallery)';
-   },800);
- }catch(e){ alert('Camera permission needed: '+e.message); }
+ document.getElementById('vaultPhotoInput').click();
 }
+async function startVaultVideo(){
+ if(!isVaultUnlocked){ alert('Unlock PIN first'); return; }
+ document.getElementById('vaultVideoInput').click();
+}
+async function toggleVaultAudio(){
+ if(!isVaultUnlocked){ alert('Unlock PIN first'); return; }
+ document.getElementById('vaultAudioInput').click();
+}
+async function startVaultAudio(){ toggleVaultAudio(); }
+document.getElementById('vaultPhotoInput').addEventListener('change', function(e){
+  let file=e.target.files[0]; if(!file) return;
+  let reader=new FileReader();
+  reader.onload=function(){ saveToVault({type:'photo', data:reader.result, time:new Date().toISOString(), loc:currentLoc.link}); document.getElementById('vaultStatus').innerText='✅ Photo saved (encrypted, not in gallery)'; };
+  reader.readAsDataURL(file); e.target.value='';
+});
+document.getElementById('vaultVideoInput').addEventListener('change', function(e){
+  let file=e.target.files[0]; if(!file) return;
+  let reader=new FileReader();
+  reader.onload=function(){ saveToVault({type:'video', data:reader.result, time:new Date().toISOString(), loc:currentLoc.link}); document.getElementById('vaultStatus').innerText='✅ Video saved'; };
+  reader.readAsDataURL(file); e.target.value='';
+});
+document.getElementById('vaultAudioInput').addEventListener('change', function(e){
+  let file=e.target.files[0]; if(!file) return;
+  let reader=new FileReader();
+  reader.onload=function(){ saveToVault({type:'audio', data:reader.result, time:new Date().toISOString(), loc:currentLoc.link}); document.getElementById('vaultStatus').innerText='✅ Audio saved'; };
+  reader.readAsDataURL(file); e.target.value='';
+});
 async function takeProofPhotoSilent(){
  try{
    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
@@ -434,20 +468,6 @@ async function takeProofPhotoSilent(){
    saveToVault({type:'photo-auto-SOS', data, time:new Date().toISOString(), loc:currentLoc.link});
  }catch(e){}
 }
-async function toggleVaultAudio(){
- if(!isVaultUnlocked){ alert('Unlock PIN first'); return; }
- if(isRecordingAudio){ stopVaultAll(); } else { await startVaultAudio(); }
-}
-async function startVaultAudio(){
- try{
-   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-   currentStream=stream; mediaRecorder=new MediaRecorder(stream); audioChunks=[];
-   mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);
-   mediaRecorder.onstop=()=>{ const blob=new Blob(audioChunks); const reader=new FileReader(); reader.onload=()=>{ saveToVault({type:'audio', data:reader.result, time:new Date().toISOString(), loc:currentLoc.link}); }; reader.readAsDataURL(blob); };
-   mediaRecorder.start(); isRecordingAudio=true;
-   document.getElementById('vaultStatus').innerText='🔴 Recording audio... Tap Stop'; document.getElementById('audioBtn').innerHTML='⏹️<br>Stop';
- }catch(e){ alert('Mic permission: '+e.message); }
-}
 async function startSilentAudioProof(){
  try{
    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -456,17 +476,6 @@ async function startSilentAudioProof(){
    rec.onstop=()=>{ const blob=new Blob(chunks); const r=new FileReader(); r.onload=()=>saveToVault({type:'audio-auto-SOS', data:r.result, time:new Date().toISOString(), loc:currentLoc.link}); r.readAsDataURL(blob); stream.getTracks().forEach(t=>t.stop()); };
    rec.start(); setTimeout(()=>{ if(rec.state==='recording') rec.stop(); }, 15000);
  }catch(e){}
-}
-async function startVaultVideo(){
- if(!isVaultUnlocked){ alert('Unlock PIN first'); return; }
- try{
-   const stream=await navigator.mediaDevices.getUserMedia({video:true, audio:true});
-   currentStream=stream; const preview=document.getElementById('vaultPreview'); preview.srcObject=stream; preview.style.display='block'; preview.muted=true; await preview.play();
-   mediaRecorder=new MediaRecorder(stream); audioChunks=[];
-   mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);
-   mediaRecorder.onstop=()=>{ const blob=new Blob(audioChunks); const reader=new FileReader(); reader.onload=()=>saveToVault({type:'video', data:reader.result, time:new Date().toISOString(), loc:currentLoc.link}); reader.readAsDataURL(blob); preview.style.display='none'; stream.getTracks().forEach(t=>t.stop()); };
-   mediaRecorder.start(); document.getElementById('vaultStatus').innerText='🔴 Recording VIDEO (max 5min)...'; setTimeout(()=>{ if(mediaRecorder && mediaRecorder.state==='recording') mediaRecorder.stop(); }, 300000);
- }catch(e){ alert('Camera+Mic needed: '+e.message); }
 }
 function stopVaultAll(){
  if(mediaRecorder && mediaRecorder.state==='recording'){ mediaRecorder.stop(); }
@@ -490,9 +499,9 @@ function exportVaultPDF(){
  alert('Evidence report downloaded! For court, include downloaded media files.');
 }
 const aiKnowledge={
- "sos not working": "Your Web2App SOS opens SMS app because browser cannot auto-send SMS (security). FIX: In v38, we added 1) Direct WhatsApp wa.me link (no chooser), 2) Auto photo + 15s audio proof when SOS pressed, 3) One-tap Emergency Send All. For 100% auto no-tap, need Native Android with SEND_SMS permission.",
+ "sos not working": "Your Web2App SOS opens SMS app because browser cannot auto-send SMS (security). FIX: In v38, we added 1) Direct 【entity-WhatsApp¦canonical_name=WhatsApp】 wa.me link (no chooser), 2) Auto photo + 15s audio proof when SOS pressed, 3) One-tap Emergency Send All. For 100% auto no-tap, need Native Android with SEND_SMS permission.",
  "vault": "Vault is PRIVATE encrypted storage NOT in gallery. Steps: 1) Set 4-digit PIN, 2) Tap Photo = takes front camera silently, 3) Video = up to 5min hidden, 4) Audio = background recording even if you leave app. All with time + GPS link. Auto triggers on SOS!",
- "circle": "Circle = 2 trusted people who get your SOS. Go CIRCLE tab → Enter Name + Phone (use 0XX format) → Save. They get live Google Maps link + your name + last 4 ID + proof photo.",
+ "circle": "Circle = 2 trusted people who get your SOS. Go CIRCLE tab → Enter Name + Phone (use 0XX format) → Save. They get live 【entity-Google Maps¦canonical_name=Google Maps】 link + your name + last 4 ID + proof photo.",
  "safety": "You are not alone 💛 Safety plan SA: 1) Record proof in Vault now (Audio), 2) Tell trusted person, 3) Keep phone charged + data, 4) Helplines: TEARS 083 735 6950 (24h), GBV Command 0800 428 428, SAPS 10111, Lifeline 0861 322 322.",
  "permission": "To make SOS work screen OFF: 1) App info → Permissions → Location Always, Camera, Mic, Notifications Allow. 2) Power usage → Unrestricted / Never sleeping. 3) Manage unused apps → OFF. 4) Recent apps → Lock Feminist-Guard (lock icon). Test with Shake 3X."
 };
@@ -512,7 +521,6 @@ function askGuardAI(){
  input.value='';
  chat.scrollTop=0;
 }
-// PAY RETURN - Auto-activate 31 days after PayFast
 if(location.search.includes('paid=true')){ setTimeout(()=>{ activateSub(); alert('🎉 Payment Success — Premium Active for 31 DAYS!'); },500); }
 </script>
 <script type="module">
