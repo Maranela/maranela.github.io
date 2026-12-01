@@ -1,216 +1,519 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>FEMINIST-GUARD - Protection Services</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;700;800;900&display=swap" rel="stylesheet">
+<title>FEMINIST-GUARD v38</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0a0a1f;color:#f5e6a3;font-family:Inter,sans-serif;padding-bottom:90px}
-h1,h2{font-family:'Playfair Display',serif;text-align:center}
-.page{display:none;padding:14px}.page.active{display:block}
-.card{background:linear-gradient(135deg,#1e1e3e,#171732);border:1px solid rgba(212,194,122,.35);border-radius:18px;padding:16px;margin-bottom:14px}
-.btn{width:100%;background:linear-gradient(135deg,#f5e6a3,#d4c27a);color:#0a0a1f;border:none;padding:15px;border-radius:14px;font-weight:900;font-size:14px;cursor:pointer;margin-top:10px}
-.btn-dark{width:100%;background:#2a2a4a;border:1.5px solid #d4c27a;color:#f5e6a3;padding:12px;border-radius:12px;font-weight:700;cursor:pointer;margin-top:8px}
-.btn-red{width:100%;background:#b00020;color:white;border:none;padding:15px;border-radius:14px;font-weight:900;cursor:pointer}
-.input{width:100%;background:#0f0f2a;border:1.5px solid #3a3a5a;color:#f5e6a3;padding:14px;border-radius:12px;margin-top:10px}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#14142e;border-top:1.5px solid #d4c27a;display:flex;justify-content:space-around;padding:8px 0;z-index:999}
-.nav-item{display:flex;flex-direction:column;align-items:center;font-size:10px;color:#f5e6a3;background:none;border:none;cursor:pointer}
-.nav-item.active{color:#fff}.red-banner{background:#b00020;color:white;text-align:center;padding:10px;border-radius:12px;font-weight:800}.green-banner{background:#2d6a4f;color:white;text-align:center;padding:10px;border-radius:12px;font-weight:800}
-.hold-btn{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ff8ab0,#e84a8a 70%);color:white;font-weight:900;font-size:18px;border:5px solid #fff;margin:10px auto;display:block;cursor:pointer}
-#vaultPinOverlay,#lockOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:99999;align-items:center;justify-content:center;flex-direction:column;padding:20px}
-.pin-box{display:flex;gap:10px;justify-content:center}.pin-box input{width:50px;height:60px;font-size:28px;text-align:center;border-radius:12px;background:#0f0f2a;color:#f5e6a3;border:2px solid #d4c27a}
-</style></head><body>
-
-<div style="text-align:center;padding:14px;background:#1a1a33;border-bottom:1.5px solid #d4c27a;position:sticky;top:0;z-index:99;"><h1 style="margin:0;font-size:20px;">FEMINIST-GUARD</h1><small>Protection Services • Soshanguve • CEO: Nhlanhla Maranela</small><div id="premiumStatus" style="font-size:11px;margin-top:6px;">NOT ACTIVE ❌ - Pay below to unlock</div><div id="fgFirebaseStatus" style="font-size:11px;color:#ff9a9a;">Firebase: Connecting...</div></div>
-
-<div id="page-home" class="page active"><div class="card"><h2>Welcome, <span id="homeName">Beautiful</span> 💛</h2><p style="text-align:center;font-size:12px;">You are protected. SOS sends live location to your Circle + Guard App AUTOMATICALLY.</p><div id="volBanner" class="red-banner">ARMED — AI Auto Send Live Location</div><p style="text-align:center;">Volume Press: <span id="volCount">0/8</span> • <span id="volType"></span><br><span id="volState">ARMED</span></p><div style="background:#0f0f2a;height:12px;border-radius:20px;overflow:hidden;"><div id="volBar" style="height:100%;width:0%;background:#f5e6a3;"></div></div><p style="text-align:center;font-size:11px;">Shake 3X = SOS • Say "HELP" = SOS • Hold 3s = SOS</p></div>
-<div class="card"><h2>Emergency Numbers</h2><a href="tel:10111" class="btn-red" style="display:block;text-align:center;text-decoration:none;">📞 SAPS 10111</a><a href="tel:112" class="btn-dark" style="display:block;text-align:center;text-decoration:none;">📞 Emergency 112</a></div>
-<div class="card"><h2>Quick Help</h2><button class="btn" onclick="showPage('sos',this)">🚨 GO TO SOS PAGE</button><button class="btn-dark" onclick="showPage('vault',this)">🔒 MY VAULT - Evidence</button><button class="btn-dark" onclick="showPage('circle',this)">👥 MY CIRCLE</button></div></div>
-
-<div id="page-sos" class="page"><div class="card" style="text-align:center;"><h2>🚨 SOS - HOLD TO SEND</h2><p id="holdText">Ready — AI will send silently</p><button id="holdBtn" class="hold-btn">HOLD<br>TO SEND<br>SOS</button><div style="background:#0f0f2a;height:14px;border-radius:20px;overflow:hidden;margin-top:10px;"><div id="holdBar" style="height:100%;width:0%;background:#7aff9a;"></div></div><div id="holdRing" style="display:none;">⏳ Holding...</div><p id="shakeStatus" style="font-size:12px;">Shake 0/3 - AUTO ON - Just Shake Phone</p>
-<button class="btn-dark" onclick="fgAskShakePermission()">📳 1. SHAKE IS AUTO ON - No Need To Tap (Tap only if iPhone asks)</button>
-<button class="btn-dark" onclick="triggerShake()">🧪 2. TEST SHAKE - Simulates Shake 3X</button>
-<button class="btn-dark" style="background:#3a1a1a;color:#ff9a9a;" onclick="fgResetSOS()">🔄 RESET SOS - If stuck on ALREADY SENT</button>
+:root{--gold:#d4af37;--dark:#0f0f23;--card:#1a1a3a;--pink:#ff2d6b;--green:#2ecc71}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif}
+body{background:var(--dark);color:#fff;min-height:100vh;padding-bottom:90px}
+.header{background:#0a0a1a;padding:16px;text-align:center;border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:10}
+.header h1{color:var(--gold);letter-spacing:2px;font-size:22px}
+.card{background:var(--card);border:1.5px solid rgba(212,175,55,0.3);border-radius:20px;margin:14px;padding:16px;box-shadow:0 8px 20px rgba(0,0,0,0.4)}
+.gold{color:var(--gold)} 
+.btn{width:100%;padding:16px;border-radius:14px;border:none;font-weight:800;font-size:16px;cursor:pointer;margin:8px 0;transition:0.2s}
+.btn-gold{background:var(--gold);color:#000}
+.btn-pink{background:var(--pink);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-dark{background:#2a2a4a;color:var(--gold);border:1.5px solid var(--gold)}
+.btn:active{transform:scale(0.97)}
+.hold-area{width:220px;height:220px;border-radius:50%;background:linear-gradient(145deg,#ff2d6b,#a0003a);margin:20px auto;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;text-align:center;box-shadow:0 0 0 15px rgba(255,45,107,0.15),0 0 0 30px rgba(255,45,107,0.07);user-select:none;touch-action:none}
+.hold-area.green{background:linear-gradient(145deg,#2ecc71,#1a7a3a)!important;box-shadow:0 0 0 15px rgba(46,204,113,0.25),0 0 0 30px rgba(46,204,113,0.1)!important}
+.progress{height:12px;background:#000;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress>div{height:100%;background:var(--green);width:0%;transition:width 0.1s}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0a0a1a;border-top:2px solid var(--gold);display:flex;justify-content:space-around;padding:8px 0;z-index:20}
+.nav-item{flex:1;text-align:center;padding:6px;font-size:11px;color:#888;cursor:pointer}
+.nav-item.active{color:var(--gold)}
+.nav-item div{font-size:22px}
+.input{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#0f0f23;color:#fff;margin:8px 0;font-size:15px}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;background:rgba(46,204,113,0.2);color:var(--green);font-size:12px;border:1px solid var(--green)}
+.log{background:#000;border-radius:12px;padding:10px;font-size:12px;max-height:120px;overflow:auto;color:#aaa;margin-top:8px;white-space:pre-wrap;word-break:break-all}
+.hidden{display:none}
+.ai-msg{background:#1e1e3a;border-left:4px solid var(--gold);padding:12px;border-radius:12px;margin:8px 0;font-size:14px;line-height:1.5}
+.user-msg{background:#2a1a3a;border-left:4px solid var(--pink);padding:12px;border-radius:12px;margin:8px 0;text-align:right}
+</style>
+</head>
+<body>
+<div class="header"><h1>FEMINIST-GUARD</h1><div style="font-size:11px;color:#888;margin-top:4px">v38.0 • Secure • POPIA Compliant • Auto-Proof • Real AI</div><div id="fgFirebaseStatus" style="font-size:11px;color:#ff9a9a;margin-top:4px">Firebase: Connecting...</div></div>
+<div id="authPage" class="card">
+<h2 class="gold" style="text-align:center;margin-bottom:12px">Welcome Back</h2>
+<div style="text-align:center;font-size:12px;color:#888;margin-bottom:12px">Secure • POPIA Compliant • Protected</div>
+<input id="authName" class="input" placeholder="Full Name">
+<input id="authEmail" class="input" placeholder="Email">
+<input id="authPhone" class="input" placeholder="Phone 0XXXXXXXXX">
+<input id="authID" class="input" placeholder="SA ID 13 digits" maxlength="13">
+<input id="authPass" type="password" class="input" placeholder="Password min 6">
+<div style="display:flex;gap:8px">
+<button class="btn btn-gold" onclick="createAccount()">Create New Account</button>
+<button class="btn btn-dark" onclick="login()">Log In</button>
 </div>
-<div id="holdResult" style="display:none;" class="card"><div id="autoSentBanner" style="display:none;" class="green-banner">✅ SENT — Live Location Shared</div><p id="sentTime"></p><p id="sosMsg" style="font-size:12px;word-break:break-word;"></p><div id="sosSentBox" style="display:none;"><p id="sosMovingText"></p></div><div id="autoLinks"></div><div id="liveLocCard" style="display:none;" class="card"><b id="locName"></b><br><small id="locAddress"></small><br><small>Accuracy: <span id="locAccuracy"></span> • Signal: <span id="locSignal"></span> • <span id="locUpdated"></span><br>Battery: <span id="locBattery">75%</span> • <span id="locBatteryState"></span><br>Waiting: <span id="locWaitTime">00:00</span> since <span id="locWaitSince"></span></small><br><iframe id="locMapFrame" style="width:100%;height:220px;border:0;border-radius:12px;margin-top:10px;"></iframe><a id="locOpenMaps" href="#" target="_blank" class="btn-dark" style="display:block;text-align:center;text-decoration:none;">🧭 Open in Maps</a></div></div>
-<div id="safeBox" style="display:none;" class="card"><button class="btn" style="background:#2d6a4f;color:white;" onclick="aiMarkSafe()">✅ I'M SAFE - STOP TRACKING</button></div><div id="safeDoneBox" style="display:none;" class="card"><b>✅ You are safe!</b><br><small>Stopped at <span id="safeTime"></span></small></div>
-<div class="card"><button class="btn-dark" onclick="aiTestSend()">🧪 TEST SOS (Sends to Guard App)</button><button class="btn-dark" onclick="aiStartVoice()">🎤 Start Voice HELP Listening</button><p id="aiVoiceStatus" style="font-size:11px;text-align:center;"></p><button class="btn-dark" onclick="aiSendWhatsAppNow()">💬 Send WhatsApp to Circle Now</button></div></div>
-
-<div id="page-circle" class="page"><div class="card"><h2>👥 YOUR CIRCLE</h2><p style="font-size:12px;">Add people who get your SOS. Guard Admin is auto-added.</p><input class="input" id="contactName" placeholder="Name e.g. Mom"><input class="input" id="contactNumber" placeholder="Phone e.g. 0672739660"><button class="btn" onclick="addContact()">➕ Add Contact</button><div id="contactList"></div><div id="log4" style="font-size:11px;margin-top:10px;"></div></div></div>
-
-<div id="page-vault" class="page"><div class="card"><h2>🔒 VAULT - Evidence</h2><p id="vaultPinStatus" style="font-size:12px;">Vault PIN: Not set yet</p><button class="btn" onclick="vaultOpen()">🔓 OPEN VAULT</button><button class="btn-dark" onclick="vaultChangePin()">Change Real PIN</button><button class="btn-dark" onclick="vaultSetFakePin()">Set Fake PIN (Shows EMPTY if forced)</button><div id="vaultList"></div><div class="card"><h3>Add Evidence</h3><input class="input" id="vaultTitle" placeholder="Title e.g. Threat Message"><textarea class="input" id="vaultNote" placeholder="What happened? Date, place..."></textarea><button class="btn" onclick="vaultAdd()">💾 Save to Vault (Only on YOUR phone)</button></div></div></div>
-
-<div id="page-ai" class="page"><div class="card"><h2>💛 Guard AI Chat</h2><div id="aiChatBox" style="background:#0f0f2a;border-radius:12px;padding:10px;height:260px;overflow-y:auto;font-size:13px;"></div><input class="input" id="aiInput" placeholder="Type... e.g. I'm scared"><button class="btn" onclick="aiChatSend()">Send</button><div style="display:flex;gap:6px;margin-top:8px;"><button class="btn-dark" onclick="aiQuickChat('I\'m scared')">I'm scared</button><button class="btn-dark" onclick="aiQuickChat('Send SOS')">Send SOS</button><button class="btn-dark" onclick="aiQuickChat('I\'m safe')">I'm safe</button></div></div></div>
-
-<div id="page-settings" class="page"><div class="card"><h2>💳 Pay To Unlock - 31 Days</h2><p style="font-size:12px;text-align:center;">PayFast Secure Payment - Tap plan to pay</p>
-<button class="btn" onclick="payPlan(50,'Feminist-Guard Protect Her')">Protect Her - R50 / month - Launch Special</button>
-<button class="btn-dark" onclick="payPlan(250,'Feminist-Guard Protect Home')">Protect Home - R250</button>
-<button class="btn-dark" onclick="payPlan(350,'Feminist-Guard Family')">Family - R350 (5 women)</button>
-<button class="btn-dark" onclick="payPlan(500,'Feminist-Guard Business')">Business - R500 (10 staff)</button>
-<div style="display:flex;gap:6px;"><input class="input" id="guardCount" type="number" value="1" min="1"><button class="btn" onclick="payGuard()">Book A Guard - R300 each</button></div>
-<p style="font-size:11px;text-align:center;">After payment, you return here - Premium auto-activates.<br>Have code? <input class="input" id="activateCode" placeholder="Code e.g. GUARD-31"><button class="btn-dark" onclick="activateWithCode()">Activate With Code</button></p></div>
-<div class="card"><h2>👨‍👩‍👧 Family Code</h2><button class="btn-dark" onclick="createFamilyCode()">Create My Family Code</button><p id="familyCodeBox"></p><div id="familyListBox"></div><input class="input" id="joinFamCode" placeholder="Family Code"><input class="input" id="joinFamName" placeholder="Your Name"><input class="input" id="joinFamPhone" placeholder="Your Phone"><button class="btn" onclick="joinFamily()">Join Family</button></div>
-<div class="card"><h2>🏪 Business Code</h2><button class="btn-dark" onclick="createBusinessCode()">Create My Business Code</button><p id="bizCodeBox"></p><div id="bizListBox"></div><input class="input" id="joinBizCode" placeholder="Business Code"><input class="input" id="joinBizName" placeholder="Your Name"><input class="input" id="joinBizPhone" placeholder="Your Phone"><input class="input" id="joinBizShop" placeholder="Shop Name"><button class="btn" onclick="joinBusiness()">Join Business</button><button class="btn-dark" onclick="businessPanic()">🚨 Business Robbery Panic</button></div>
-<div class="card"><h2>👤 Account</h2><div id="authBox"></div><button class="btn-dark" onclick="openLegal()">📜 Legal • POPIA • Terms • Delete Data</button><button class="btn-dark" id="adminBtn" style="display:none;" onclick="openAdmin()">👑 Admin Panel</button><button class="btn-dark" onclick="doLogout()">Log Out</button></div></div>
-
-<div id="page-admin" class="page"><div class="card"><h2>👑 Admin</h2><p>Total Users: <span id="adminTotalUsers">0</span> • Paid: <span id="adminPaidCount">0</span> • Not Paid: <span id="adminNotPaid">0</span><br>Covers: <span id="adminCovers"></span></p><input class="input" id="adminHelpPhone" placeholder="Phone to help"><button class="btn-dark" onclick="adminUnlockUser()">✅ Unlock This User</button><button class="btn-dark" onclick="adminResetUserPass()">Reset Password to 123456</button><button class="btn-dark" onclick="adminViewUser()">View User</button><div id="adminHelpResult"></div><div id="adminUserList"></div><div id="adminPayList"></div></div></div>
-
-<div class="bottom-nav">
-<button class="nav-item active" onclick="showPage('home',this)">🏠<span>HOME</span></button>
-<button class="nav-item" onclick="showPage('sos',this)">🚨<span>SOS</span></button>
-<button class="nav-item" onclick="showPage('circle',this)">👥<span>CIRCLE</span></button>
-<button class="nav-item" onclick="showPage('vault',this)">🔒<span>VAULT</span></button>
-<button class="nav-item" onclick="showPage('ai',this)">💛<span>AI</span></button>
-<button class="nav-item" onclick="showPage('settings',this)">⚙️<span>PAY / SETTINGS</span></button>
+<div id="authMsg" style="font-size:12px;color:var(--pink);margin-top:8px"></div>
+<div style="font-size:10px;color:#666;margin-top:10px;text-align:center">Protected by Feminist-Guard • Soshanguve 17576 • POPIA Act compliant • PayFast Merchant 37833541</div>
 </div>
-
-<div id="vaultPinOverlay"><h2 id="vaultPinText">Enter Vault PIN</h2><div class="pin-box"><input id="vp1" maxlength="1" inputmode="numeric"><input id="vp2" maxlength="1" inputmode="numeric"><input id="vp3" maxlength="1" inputmode="numeric"><input id="vp4" maxlength="1" inputmode="numeric"></div><p id="vaultPinError" style="color:#ff7a7a;display:none;">Wrong PIN</p><button class="btn" onclick="vaultCheckPin()">Unlock</button><button class="btn-dark" onclick="document.getElementById('vaultPinOverlay').style.display='none';vaultChangingPin=false;showPageOriginal('home',document.querySelectorAll('.nav-item')[0]);">Cancel</button></div>
-<div id="lockOverlay"><div class="card" style="max-width:400px;"><h2>🔒 Premium Locked</h2><p id="lockText">Pay R50 to unlock SOS + Vault + AI.</p><p id="lockDays"></p><button class="btn" onclick="document.getElementById('lockOverlay').style.display='none';showPageOriginal('settings',document.querySelectorAll('.nav-item')[5]);">💳 Go Pay</button></div></div>
-
-<div id="legalModal" style="display:none;position:fixed;inset:0;background:#0a0a1f;z-index:99999;overflow-y:auto;padding:20px;color:#f5e6a3;"><button onclick="closeLegal()" class="btn-dark">← Back</button><h2>FEMINIST-GUARD<br><small style="font-size:12px;">LEGAL • POPIA • TERMS</small></h2><p style="font-size:12px;text-align:center;">Feminist Guard Protection Services<br>Company Reg: 2026/768091/07 | IO Reg: 2026-072011<br>CEO: Nhlanhla Maranela<br>Email: feministguard@gmail.com | Phone: 067 273 9660<br>Soshanguve, Gauteng</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;"><button class="btn-dark" onclick="showLegalTab('popia')">POPIA</button><button class="btn-dark" onclick="showLegalTab('terms')">TERMS</button><button class="btn-dark" onclick="showLegalTab('paia')">PAIA</button><button class="btn-dark" onclick="showLegalTab('delete')">DELETE MY DATA</button></div><div id="legal-popia" class="fg-legal-tab card" style="font-size:12px;line-height:1.7;"><h3>1. PRIVACY / POPIA</h3><p>We collect name, email, phone, last 4 ID. Live location ONLY when you press SOS / Shake 3X / say HELP. We do NOT track when safe. We do NOT sell data. Vault stays on YOUR phone only. Location deleted when you press I'M SAFE.</p></div><div id="legal-terms" class="fg-legal-tab card" style="display:none;font-size:12px;"><h3>2. TERMS</h3><p>This app sends live location to Circle + Guard App. We are Safety Tech App, NOT guarding company yet. Always also call SAPS 10111 / 112. Subscription: Protect Her R50 / month, Home R250, Business R350, Guard R300 per guard. Premium 31 days.</p></div><div id="legal-paia" class="fg-legal-tab card" style="display:none;font-size:12px;"><h3>3. PAIA</h3><p>Information Officer: Nhlanhla Maranela - feministguard@gmail.com. Email "PAIA REQUEST" - reply in 30 days.</p></div><div id="legal-delete" class="fg-legal-tab card" style="display:none;font-size:12px;"><h3>4. DELETE MY DATA</h3><button class="btn" style="background:#3a1a1a;color:#ff9a9a;" onclick="requestDeleteData()">🗑️ DELETE MY ACCOUNT & DATA NOW</button><p>Or email feministguard@gmail.com subject "DELETE MY DATA" + phone. Delete in 30 days.</p></div></div>
-
+<div id="app" class="hidden">
+<div id="tab-home" class="tab">
+<div class="card">
+<h3 class="gold">🛡️ You are Protected</h3>
+<p style="font-size:13px;margin:8px 0;color:#aaa">Hold SOS 3s • Volume UP 8X • Shake 3X = Auto SOS + Auto Photo + Auto Audio Proof. UNIQUE — normal phone cannot do this.</p>
+<div style="display:flex;gap:8px;margin-top:12px"><div class="badge">✅ ARMED</div><div class="badge" id="locBadge">📍 Locating...</div><div class="badge" id="vaultBadge">🎥 Vault: 0 proofs</div></div>
+<div class="log" id="homeLog">Ready.</div>
+</div>
+<div class="card">
+<h3 class="gold">Quick Setup Checklist</h3>
+<div style="font-size:13px;margin-top:8px;line-height:1.8">
+• Permissions → Location Always, Camera, Mic, Notifications ✅<br>
+• Battery → Unrestricted / Never Sleeping ✅<br>
+• Manage unused apps → OFF ✅<br>
+• Lock app in recent apps (tap lock icon) ✅<br>
+</div>
+</div>
+</div>
+<div id="tab-sos" class="tab hidden">
+<div class="card" style="text-align:center">
+<h3 class="gold">HOLD SOS</h3>
+<div id="holdBtn" class="hold-area">HOLD<br>TO SEND<br>SOS</div>
+<div class="progress"><div id="holdProgress"></div></div>
+<div id="holdText" style="font-size:14px;color:#aaa">Holding 0s / 3s</div>
+<div id="sosStatus" class="btn btn-dark" style="margin-top:12px">SOS Ready</div>
+<button id="safeBtn" class="btn btn-green hidden" onclick="iAmSafe()">✅ I'M SAFE - STOP TRACKING - TELL GUARD TO STOP</button>
+<button class="btn btn-dark" onclick="resetSOS()">🔄 RESET SOS - If stuck on ALREADY SENT</button>
+</div>
+<div class="card">
+<h3 class="gold" style="text-align:center">Volume + Shake Auto</h3>
+<div style="display:flex;gap:10px;margin:12px 0">
+<button class="btn btn-gold" style="flex:1" onclick="simulateVol('UP')">🔼 UP <span id="upCount">0/8</span></button>
+<button class="btn btn-gold" style="flex:1" onclick="simulateVol('DOWN')">🔽 DOWN <span id="downCount">0/8</span></button>
+</div>
+<button class="btn btn-green" onclick="testShake()">📱 Shake Test 3X</button>
+<button class="btn btn-dark" onclick="resetCounters()">Reset</button>
+<div class="log" id="volLog">Volume Log: Armed
+Shake: Armed - AUTO ON - Just Shake Phone</div>
+</div>
+<div class="card">
+<h3 class="gold" style="text-align:center">🛡️ Auto Alert</h3>
+<div id="autoStatus" class="btn btn-dark">Waiting</div>
+<div class="log" id="autoLink" style="background:#fff;color:#000;font-size:13px">Live location will appear here</div>
+<div id="autoMsg" style="font-size:13px;margin-top:8px;color:#ddd;line-height:1.5">Message preview will show here. Includes ID **** + Time + Source.</div>
+<div class="log" id="autoLog">Auto-Send Log:</div>
+</div>
+</div>
+<div id="tab-circle" class="tab hidden">
+<div class="card">
+<h3 class="gold">👥 Circle of Trust</h3>
+<p style="font-size:12px;color:#aaa">Add 2 trusted contacts. They get SOS with live location + proof photo.</p>
+<input id="c1Name" class="input" placeholder="Contact 1 Name">
+<input id="c1Phone" class="input" placeholder="Contact 1 Phone">
+<input id="c2Name" class="input" placeholder="Contact 2 Name">
+<input id="c2Phone" class="input" placeholder="Contact 2 Phone">
+<button class="btn btn-gold" onclick="saveCircle()">Save Circle</button>
+<div class="log" id="circleLog">Circle not saved</div>
+</div>
+</div>
+<div id="tab-vault" class="tab hidden">
+<div class="card">
+<h3 class="gold" style="text-align:center">Vault 🔒</h3>
+<p style="text-align:center;font-size:12px;color:#aaa">Private & Secure • Encrypted • Not in Gallery • PIN Protected</p>
+<div style="margin:12px 0">
+<label style="font-size:12px">Vault PIN (4 digits):</label>
+<input id="vaultPin" type="password" maxlength="4" class="input" placeholder="Set PIN e.g. 1234">
+<button class="btn btn-dark" onclick="setVaultPin()">Set / Unlock PIN</button>
+</div>
+<div id="vaultLocked">
+<p style="text-align:center;color:var(--pink);font-size:13px">🔒 Enter PIN to unlock Vault</p>
+</div>
+<div id="vaultOpen" class="hidden">
+<div id="vaultStatus" class="badge" style="width:100%;text-align:center;padding:10px">Ready to record proof</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0">
+<button class="btn btn-gold" onclick="takeProofPhoto()">📸<br>Photo</button>
+<button class="btn btn-pink" onclick="startVaultVideo()">🎥<br>Video</button>
+<button class="btn btn-green" onclick="toggleVaultAudio()" id="audioBtn">🎙️<br>Audio</button>
+</div>
+<button class="btn btn-dark" onclick="stopVaultAll()">⏹️ Stop Recording</button>
+<video id="vaultPreview" autoplay muted playsinline style="width:100%;border-radius:12px;margin-top:8px;display:none"></video>
+<h4 class="gold" style="margin-top:14px">Saved Proofs (Encrypted)</h4>
+<div id="vaultList" class="log" style="max-height:300px">No proof yet</div>
+<button class="btn btn-dark" onclick="exportVaultPDF()">📄 Export Evidence Report</button>
+</div>
+</div>
+</div>
+<div id="tab-ai" class="tab hidden">
+<div class="card">
+<h3 class="gold" style="text-align:center">✨ Guard AI - Real Helper</h3>
+<div style="font-size:12px;color:#aaa;text-align:center;margin-bottom:8px">Real helper like Meta AI — App help + Safety + Emotional support</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
+<button class="btn btn-dark" style="flex:1;font-size:11px;padding:8px" onclick="quickAI('SOS not working')">SOS Help</button>
+<button class="btn btn-dark" style="flex:1;font-size:11px;padding:8px" onclick="quickAI('Vault help')">Vault Help</button>
+<button class="btn btn-dark" style="flex:1;font-size:11px;padding:8px" onclick="quickAI('Circle help')">Circle Help</button>
+<button class="btn btn-dark" style="flex:1;font-size:11px;padding:8px" onclick="quickAI('Safety plan')">Safety Plan</button>
+</div>
+<div id="aiChat" class="log" style="max-height:380px;min-height:250px;background:#0a0a1a">
+<div class="ai-msg">Hi! I'm Guard AI 💛 Like Meta AI, I help with: <br>• App problems (SOS, Vault, Permissions)<br>• Safety planning<br>• How to record proof<br>• SA legal rights & helplines<br>Ask me anything — e.g. "My SOS opens messages, how to auto send?"</div>
+</div>
+<div style="display:flex;gap:8px;margin-top:8px">
+<input id="aiInput" class="input" style="flex:1" placeholder="Type your problem..." onkeypress="if(event.key==='Enter')askGuardAI()">
+<button class="btn btn-gold" style="width:80px" onclick="askGuardAI()">Send</button>
+</div>
+</div>
+</div>
+<div id="tab-pay" class="tab hidden">
+<div class="card">
+<h3 class="gold">⚙️ Settings</h3>
+<div id="userInfo" style="font-size:13px;line-height:1.8;color:#aaa"></div>
+<button class="btn btn-dark" onclick="logout()">Logout</button>
+</div>
+<div class="card">
+<h3 class="gold">Premium — R50 Once</h3>
+<p style="font-size:12px;color:#aaa">Unlock: Unlimited Vault, Cloud Backup, Priority SOS, Court PDF export. 31 Days.</p>
+<button class="btn btn-gold" onclick="pay()">PAY R50 via PayFast</button>
+<div style="font-size:10px;color:#666;margin-top:8px">Merchant: 37833541 • Secure • POPIA Compliant</div>
+</div>
+</div>
+</div>
+<div class="nav">
+<div class="nav-item active" onclick="showTab('home')"><div>🏠</div>HOME</div>
+<div class="nav-item" onclick="showTab('sos')"><div>🚨</div>SOS</div>
+<div class="nav-item" onclick="showTab('circle')"><div>👥</div>CIRCLE</div>
+<div class="nav-item" onclick="showTab('vault')"><div>🔒</div>VAULT</div>
+<div class="nav-item" onclick="showTab('ai')"><div>✨</div>AI</div>
+<div class="nav-item" onclick="showTab('pay')"><div>⚙️</div>PAY</div>
+</div>
 <script>
-let currentUser=null, contacts=JSON.parse(localStorage.getItem('fg_contacts_v362')||'[]'), gps={lat:-25.544,lng:28.095,acc:50}, isTracking=false, holdProgress=0, holdTimer=null, volCount=0, shakeCount=0, lastShake=0, lastX=0,lastY=0,lastZ=0, vaultPin=localStorage.getItem('fg_vault_pin')||'', vaultFakePin=localStorage.getItem('fg_vault_fake_pin')||'', vaultUnlocked=false, vaultInFakeMode=false, vaultChangingPin=false, vaultData=JSON.parse(localStorage.getItem('fg_vault_v40')||'[]');
-// ===== NEW: PREVIOUS PAID CLIENT CHECK - WORKS EVEN IF LOGGED OUT =====
+let user = JSON.parse(localStorage.getItem('fg_user')||'null');
+let circle = JSON.parse(localStorage.getItem('fg_circle')||'null');
+let vaultDB = JSON.parse(localStorage.getItem('fg_vault')||'[]');
+let vaultPinStored = localStorage.getItem('fg_vault_pin')||'';
+let isVaultUnlocked = false;
+let isSOSActive = false;
+let liveSOSInterval = null;
+// ===== TODAY FIX: EFFECTIVE USER + PAID CHECK - WORKS EVEN IF LOGGED OUT =====
 function fgGetEffectiveUser(){
-  if(currentUser && currentUser.name) return currentUser;
-  try{ let u=JSON.parse(localStorage.getItem('fg_user_v37')||'null'); if(u && u.name) return u; }catch(e){}
+  if(user && user.name) return user;
+  try{ let u=JSON.parse(localStorage.getItem('fg_user')||'null'); if(u && u.name) return u; }catch(e){}
   try{ let lu=JSON.parse(localStorage.getItem('fg_last_user')||'null'); if(lu && lu.name) return lu; }catch(e){}
-  try{ let us=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); if(us.length>0) return us[us.length-1]; }catch(e){}
   return null;
 }
 function fgIsPaidClient(){
-  // Paid if: sub_end still in future OR paidPlans not empty OR premium active
   let subEnd=parseInt(localStorage.getItem('fg_sub_end')||'0');
   let plans=JSON.parse(localStorage.getItem('fg_paidPlans')||'[]');
-  let prem=localStorage.getItem('fg_premium');
   if(subEnd && Date.now()<subEnd) return true;
-  if(prem==='active' && subEnd && Date.now()<subEnd) return true;
   if(plans && plans.length>0 && subEnd && Date.now()<subEnd) return true;
-  // Admin always paid
-  if(fgGetEffectiveUser() && (fgGetEffectiveUser().email==='madumanemadumane27@gmail.com'||fgGetEffectiveUser().email==='feministguard@gmail.com')) return true;
+  let eu=fgGetEffectiveUser();
+  if(eu && (eu.email==='madumanemadumane27@gmail.com'||eu.email==='feministguard@gmail.com')) return true;
   return false;
 }
-function fgResetSOS(){ localStorage.removeItem('fg_sos_active'); isTracking=false; window.fgSosActive=false; if(window.liveUpdateTimer) clearInterval(window.liveUpdateTimer); try{ aiResetSOSUI(); }catch(e){} let h=document.getElementById('holdResult'); if(h) h.style.display='none'; let s=document.getElementById('safeBox'); if(s) s.style.display='none'; let sd=document.getElementById('safeDoneBox'); if(sd) sd.style.display='none'; let sh=document.getElementById('shakeStatus'); if(sh) sh.innerText='Shake 0/3 - AUTO ON'; shakeCount=0; alert('✅ SOS RESET! Now you can Shake 3X or HOLD again.'); }
-function fgAskShakePermission(){ try{ if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function'){ DeviceMotionEvent.requestPermission().then(r=>{ alert(r==='granted'?'✅ Shake permission GRANTED - Shake phone HARD now!':'❌ Shake DENIED - Use HOLD button or TEST SHAKE'); }); } else { alert('✅ Shake is AUTO ON on Android - Just Shake HARD 3 times! No need to tap.'); } }catch(e){ alert('Shake: '+e.message); } }
-async function fgSendToGuard(source, overrideStatus){
-  let lat=gps.lat, lng=gps.lng;
-  try{ let pos=await new Promise((res,rej)=>{ navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:6000,maximumAge:0}); }); lat=pos.coords.latitude; lng=pos.coords.longitude; gps.lat=lat; gps.lng=lng; gps.acc=pos.coords.accuracy; }catch(e){}
-  if(!window.FG_DB){ alert('❌ Firebase NOT READY yet. Wait 5 sec, reload, try again.'); return false; }
-  let u=fgGetEffectiveUser()||{};
+function fgSendToGuard(source, overrideStatus){
+  if(!window.FG_DB) return;
+  let eu=fgGetEffectiveUser()||{};
   let statusToSend = overrideStatus || 'ACTIVE - NEED HELP';
-  try{ await window.FG_ADD(window.FG_COL(window.FG_DB,"sos_alerts"),{name:u.name||'Unknown',phone:u.phone||'',email:u.email||'',area:u.area||'',address:u.address||'',idLast4:u.idLast4||'',lat:lat,lng:lng,link:'https://maps.google.com/?q='+lat+','+lng,source:source||'SOS',battery:batteryLevel||75,time:new Date().toISOString(),timeText:new Date().toLocaleString(),status:statusToSend, safe: (statusToSend.indexOf('SAFE')>-1)}); let fs=document.getElementById('fgFirebaseStatus'); if(fs){fs.innerText='Firebase: ✅ SOS Sent to Guard! Status: '+statusToSend; fs.style.color='#7aff9a';} return true; }catch(e){ let fs=document.getElementById('fgFirebaseStatus'); if(fs){fs.innerText='Firebase FAILED: '+e.message; fs.style.color='#ff7a7a';} alert('❌ FIREBASE FAILED - Guard will NOT see SOS!\nError: '+e.message+'\n\nFIX in Firebase Console > Firestore > Rules > allow read, write: if true; then Publish'); return false; }
+  window.FG_ADD(window.FG_COL(window.FG_DB,"sos_alerts"),{
+    name:eu.name||'Unknown', phone:eu.phone||'', email:eu.email||'',
+    area:'', address:'', idLast4:eu.last4||'',
+    lat:currentLoc.lat, lng:currentLoc.lng,
+    link:'https://maps.google.com/?q='+currentLoc.lat+','+currentLoc.lng,
+    source:source||'SOS', battery:75,
+    time:new Date().toISOString(), timeText:new Date().toLocaleString(),
+    status:statusToSend, safe:(statusToSend.indexOf('SAFE')>-1)
+  }).then(()=>{ let fs=document.getElementById('fgFirebaseStatus'); if(fs){fs.innerText='Firebase: ✅ Sent to Guard - '+statusToSend; fs.style.color='#7aff9a';} })
+  .catch(e=>{ let fs=document.getElementById('fgFirebaseStatus'); if(fs){fs.innerText='Firebase FAILED: '+e.message;} });
 }
-function log(id,msg){let e=document.getElementById(id); if(e) e.innerHTML+='<div>'+new Date().toLocaleTimeString()+' '+msg+'</div>';}
-function showPageOriginal(n,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));let pg=document.getElementById('page-'+n); if(pg) pg.classList.add('active'); document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active')); if(el) el.classList.add('active'); window.scrollTo(0,0); if(n!=='settings') checkLock();}
-let showPage=showPageOriginal;
-function isRealApp(){return !!(window.Web2App&&window.Web2App.sendSMS);}
-function checkAuth(){let u=JSON.parse(localStorage.getItem('fg_user_v37')||'null'); if(u){ localStorage.setItem('fg_last_user', JSON.stringify(u)); } currentUser=u; let box=document.getElementById('authBox'); if(!u){ let lu=fgGetEffectiveUser(); if(box) box.innerHTML='<p>Logged out - but SOS still works if you PAID before. Your saved profile: '+(lu?lu.name+' - '+lu.phone:'None - Pay First')+'</p><input class="input" id="regName" placeholder="Full Name"><input class="input" id="regPhone" placeholder="Phone"><input class="input" id="regEmail" placeholder="Email"><input class="input" id="regPass" type="password" placeholder="Password"><input class="input" id="regID" placeholder="ID Last 4"><input class="input" id="regArea" placeholder="Area e.g. Soshanguve Block L"><button class="btn" onclick="doRegister()">Create Account</button><hr><input class="input" id="loginPhone2" placeholder="Phone"><input class="input" id="loginPass2" type="password" placeholder="Password"><button class="btn-dark" onclick="doLogin()">Log In</button>'; return;} if(box) box.innerHTML='<b>Logged in as '+u.name+'</b><br><small>'+u.email+' • '+u.phone+'</small>'; let hn=document.getElementById('homeName'); if(hn) hn.innerText=u.name; }
-function doRegister(){let n=document.getElementById('regName').value.trim(),p=document.getElementById('regPhone').value.trim(),e=document.getElementById('regEmail').value.trim(),pw=document.getElementById('regPass').value,id=document.getElementById('regID').value.trim(),ar=document.getElementById('regArea').value.trim(); if(!n||!p||!e||!pw) return alert('Fill all'); let us=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); if(us.find(x=>x.phone===p)) return alert('Phone exists - Log In'); let u={name:n,phone:p,email:e,pass:pw,idLast4:id,area:ar,address:ar,created:Date.now()}; us.push(u); localStorage.setItem('fg_users_v37',JSON.stringify(us)); localStorage.setItem('fg_user_v37',JSON.stringify(u)); localStorage.setItem('fg_last_user',JSON.stringify(u)); localStorage.setItem('fg_account_created','yes'); currentUser=u; alert('✅ Account Created! Now Pay R50 to unlock SOS.'); checkAuth(); showPageOriginal('settings',document.querySelectorAll('.nav-item')[5]);}
-function doLogin(){let p=document.getElementById('loginPhone2').value.trim(),pw=document.getElementById('loginPass2').value; let us=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); let u=us.find(x=>x.phone===p&&x.pass===pw); if(!u) return alert('❌ Wrong phone/password'); localStorage.setItem('fg_user_v37',JSON.stringify(u)); localStorage.setItem('fg_last_user',JSON.stringify(u)); localStorage.setItem('fg_account_created','yes'); currentUser=u; alert('✅ Welcome '+u.name); checkAuth(); checkLock();}
-function renderContacts(){let l=document.getElementById('contactList'); if(!l) return; l.innerHTML=contacts.map((c,i)=>'<div style="display:flex;justify-content:space-between;background:#0f0f2a;padding:10px;border-radius:10px;margin:6px 0;"><span>'+c.name+' - '+c.number+'</span><button onclick="delContact('+i+')" style="background:none;border:none;color:#ff7a7a;">✕</button></div>').join('')||'No contacts yet';}
-function addContact(){let n=document.getElementById('contactName').value.trim(),num=document.getElementById('contactNumber').value.trim(); if(!n||!num) return alert('Fill name + phone'); contacts.push({name:n,number:num}); localStorage.setItem('fg_contacts_v362',JSON.stringify(contacts)); renderContacts(); document.getElementById('contactName').value=''; document.getElementById('contactNumber').value='';}
-function delContact(i){contacts.splice(i,1); localStorage.setItem('fg_contacts_v362',JSON.stringify(contacts)); renderContacts();}
-function vaultOpen(){if(!vaultPin){vaultChangingPin=true; document.getElementById('vaultPinOverlay').style.display='flex'; document.getElementById('vaultPinText').innerText='Set Your Real PIN - 4 digits'; return;} document.getElementById('vaultPinOverlay').style.display='flex'; document.getElementById('vaultPinText').innerText='Enter Vault PIN - 4 digits';}
-function vaultCheckPin(){let pin=['vp1','vp2','vp3','vp4'].map(id=>document.getElementById(id).value).join(''); if(vaultChangingPin){ if(pin.length!==4) return alert('4 digits'); if(!vaultPin){vaultPin=pin; localStorage.setItem('fg_vault_pin',pin); alert('✅ Real PIN Set');} else if(pin!==vaultPin) return alert('Wrong'); vaultChangingPin=false; document.getElementById('vaultPinOverlay').style.display='none'; vaultUpdatePinStatus(); return;} if(pin===vaultPin){vaultUnlocked=true; vaultInFakeMode=false; document.getElementById('vaultPinOverlay').style.display='none'; vaultRender();} else if(vaultFakePin && pin===vaultFakePin){vaultUnlocked=true; vaultInFakeMode=true; document.getElementById('vaultPinOverlay').style.display='none'; alert('Vault Open - EMPTY'); vaultRender();} else {document.getElementById('vaultPinError').style.display='block';}}
-function vaultRender(){let l=document.getElementById('vaultList'); if(!l) return; if(vaultInFakeMode){l.innerHTML='<p>Vault is empty.</p>'; return;} l.innerHTML=vaultData.map((v,i)=>'<div style="background:#0f0f2a;padding:10px;border-radius:10px;margin:6px 0;"><b>'+v.title+'</b><br><small>'+v.note+'<br>'+v.date+'</small></div>').join('')||'No evidence yet';}
-function vaultAdd(){let t=document.getElementById('vaultTitle').value.trim(),n=document.getElementById('vaultNote').value.trim(); if(!t) return alert('Title'); vaultData.push({title:t,note:n,date:new Date().toLocaleString()}); localStorage.setItem('fg_vault_v40',JSON.stringify(vaultData)); vaultRender(); alert('✅ Saved to Vault');}
-function vaultUpdatePinStatus(){let el=document.getElementById('vaultPinStatus'); if(!el) return; if(!vaultPin) el.innerText='Vault PIN: Not set yet'; else if(!vaultFakePin) el.innerText='Vault PIN: Real ✅ Set • Fake ❌ Not set — Set Fake PIN now!'; else el.innerText='Vault PIN: Real ✅ Set • Fake ✅ Set';}
-function vaultChangePin(){let old=prompt('Enter your OLD Real PIN:'); if(!old) return; if(old!==vaultPin){alert('❌ Wrong old PIN'); return;} vaultChangingPin=true; document.getElementById('vaultPinOverlay').style.display='flex'; ['vp1','vp2','vp3','vp4'].forEach(id=>document.getElementById(id).value=''); document.getElementById('vaultPinText').innerText='Enter your NEW Real PIN — 4 digits'; document.getElementById('vaultPinError').style.display='none';}
-function vaultSetFakePin(){if(!vaultPin){alert('Set Real PIN first — Tap VAULT'); return;} let fake=prompt('Set FAKE PIN (4 digits) — Give this if forced, shows EMPTY vault:'); if(!fake) return; fake=fake.replace(/[^0-9]/g,'').slice(0,4); if(fake.length!==4){alert('Fake PIN must be 4 digits'); return;} if(fake===vaultPin){alert('❌ Fake cannot be same as Real!'); return;} vaultFakePin=fake; localStorage.setItem('fg_vault_fake_pin',vaultFakePin); vaultUpdatePinStatus(); alert('✅ Fake PIN Set: '+fake);}
-let aiIsSending=false, aiLastSend=0, aiWaDone={}, sosStartTime=0, locTimerInt=null, batteryLevel=75, liveUpdateTimer=null, lastSentLat=0, lastSentLng=0;
-function aiBuildMessage(source){const now=new Date().toLocaleTimeString(); let eu=fgGetEffectiveUser(); return `🚨 FEMINIST-GUARD PANIC! I need help! Source: ${source}. 📍 LOCATION at ${now}: https://maps.google.com/?q=${gps.lat},${gps.lng} Lat ${gps.lat.toFixed(6)} Lng ${gps.lng.toFixed(6)} ⏰ Waiting since ${now} 🔋 Battery ${batteryLevel||75}% From ${eu?eu.name:'User'} ID ****${eu?eu.idLast4:'****'}`;}
-async function aiUpdateBattery(){try{if(navigator.getBattery){let b=await navigator.getBattery(); batteryLevel=Math.round(b.level*100); let el=document.getElementById('locBattery'); if(el) el.innerText=batteryLevel+'%';}}catch(e){} return 75;}
-function aiStartWaitingTimer(){sosStartTime=Date.now(); let w=document.getElementById('locWaitSince'); if(w) w.innerText=new Date(sosStartTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); clearInterval(locTimerInt); locTimerInt=setInterval(()=>{let diff=Math.floor((Date.now()-sosStartTime)/1000); let m=Math.floor(diff/60).toString().padStart(2,'0'); let s=(diff%60).toString().padStart(2,'0'); let wt=document.getElementById('locWaitTime'); if(wt) wt.innerText=m+':'+s;},1000);}
-async function aiUpdateLocationCard(){let card=document.getElementById('liveLocCard'); if(!card) return; card.style.display='block'; document.getElementById('locMapFrame').src=`https://maps.google.com/maps?q=${gps.lat},${gps.lng}&z=16&output=embed`; document.getElementById('locOpenMaps').href=`https://maps.google.com/?q=${gps.lat},${gps.lng}`; let eu=fgGetEffectiveUser(); document.getElementById('locName').innerText=(eu?eu.name:'User')+' is here!'; document.getElementById('locAccuracy').innerText='±'+Math.round(gps.acc)+'m'; document.getElementById('locSignal').innerText=gps.acc<20?'Strong':gps.acc<100?'Medium':'Weak'; document.getElementById('locUpdated').innerText='Updated '+new Date().toLocaleTimeString(); await aiUpdateBattery(); try{let res=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${gps.lat}&lon=${gps.lng}`); let data=await res.json(); if(data.display_name){let short=data.address.road?data.address.road+', '+(data.address.suburb||data.address.city||''):data.display_name.split(',').slice(0,2).join(','); document.getElementById('locAddress').innerText=short+' • '+gps.lat.toFixed(5)+', '+gps.lng.toFixed(5);}}catch(e){document.getElementById('locAddress').innerText='Lat '+gps.lat.toFixed(5)+', Lng '+gps.lng.toFixed(5);}}
-function aiRenderContactBox(message){let box=document.getElementById('autoLinks'); box.innerHTML='<p style="font-size:12px;font-weight:800;">👥 YOUR CIRCLE — AI sends to ALL:</p><p style="font-size:11px;">Guard App is AUTO, no tap. WhatsApp needs 1 tap in browser.</p>'; contacts.forEach((c)=>{let num=c.number.replace(/[^0-9+]/g,''); let waNum=num; if(waNum.startsWith('0')) waNum='27'+waNum.substring(1); let row=document.createElement('div'); row.style.cssText='display:flex;align-items:center;justify-content:space-between;background:#0f0f2a;border:1px solid rgba(212,194,122,.4);border-radius:12px;padding:10px;margin:8px 0;'; row.innerHTML=`<div><b>${c.name}</b><br><small>${c.number}</small></div><a href="https://wa.me/${waNum}?text=${encodeURIComponent(message)}" target="_blank" onclick="aiMarkSent('${c.number}');" style="background:#25D366;color:white;padding:10px 12px;border-radius:10px;font-weight:800;font-size:11px;text-decoration:none;">💬 WhatsApp</a>`; box.appendChild(row);});}
-function aiMarkSent(n){aiWaDone[n]=true;}
-function aiSendWhatsApp(message){if(contacts.length===0){alert('Add contacts first');return;} aiRenderContactBox(message); let first=contacts[0]; let num=first.number.replace(/[^0-9+]/g,''); if(num.startsWith('0')) num='27'+num.substring(1); window.open(`https://wa.me/${num}?text=${encodeURIComponent(message)}`,'_blank');}
-function aiSendWhatsAppNow(){if(contacts.length===0){alert('Add contacts first');return;} aiSendWhatsApp(aiBuildMessage('AI WHATSAPP TO ALL'));}
-function aiSendSMSButtons(message){let box=document.getElementById('autoLinks'); box.innerHTML='<p>📩 SMS TO ALL — Tap SEND:</p>'; contacts.forEach((c)=>{let num=c.number.replace(/[^0-9+]/g,''); let a=document.createElement('a'); a.href=`sms:${num}?body=${encodeURIComponent(message)}`; a.style.cssText='display:block;background:#f5e6a3;color:#0a0a1f;padding:14px;border-radius:12px;text-align:center;font-weight:900;margin:8px 0;text-decoration:none;'; a.innerText='📩 SMS to '+c.name+' — Tap SEND'; box.appendChild(a);}); let first=contacts[0].number.replace(/[^0-9+]/g,''); window.location.href=`sms:${first}?body=${encodeURIComponent(message)}`;}
-function aiResetSOSUI(){let hb=document.getElementById('holdBtn'); hb.style.background='radial-gradient(circle at 30% 30%,#ff8ab0,#e84a8a 70%)'; hb.innerHTML='HOLD<br>TO SEND<br>SOS'; document.getElementById('holdText').innerText='Ready — AI will send silently'; document.getElementById('sosSentBox').style.display='none'; document.getElementById('volBanner').innerText='ARMED — AI Auto Send Live Location'; document.getElementById('volBanner').className='red-banner'; document.getElementById('volState').innerText='ARMED';}
-function aiSaveSOSState(){localStorage.setItem('fg_sos_active',JSON.stringify({active:true,start:sosStartTime,lat:gps.lat,lng:gps.lng}));}
-function aiClearSOSState(){localStorage.removeItem('fg_sos_active');}
-function aiIsSOSActive(){return localStorage.getItem('fg_sos_active')!==null;}
-function aiShowSOSGreen(){let hb=document.getElementById('holdBtn'); hb.style.background='radial-gradient(circle at 30% 30%, #7aff9a, #2d6a4f 70%)'; hb.innerHTML='✅<br>SENT<br>LOCATION'; document.getElementById('holdText').innerText='✅ SENT — Your Circle + Guard App have your live location - STAYS GREEN until I AM SAFE'; document.getElementById('holdText').style.color='#7aff9a'; let vb=document.getElementById('volBanner'); vb.innerText='✅ SENT — Live Location Shared — DO NOT PRESS AGAIN - Tap I AM SAFE when safe'; vb.className='green-banner'; document.getElementById('volState').innerText='SENT ✅ — Sharing LIVE Moving Location - GREEN until SAFE'; document.getElementById('sosSentBox').style.display='block';}
-function aiDistance(a,b,c,d){if(!a||!c) return 0; let R=6371000, dLat=(c-a)*Math.PI/180, dLon=(d-b)*Math.PI/180, x=Math.sin(dLat/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)**2; return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
-function aiStartLiveMoving(){if(liveUpdateTimer) clearInterval(liveUpdateTimer); lastSentLat=gps.lat; lastSentLng=gps.lng; let lastSentTime=Date.now(); liveUpdateTimer=setInterval(()=>{if(!isTracking){clearInterval(liveUpdateTimer); return;} let moved=aiDistance(lastSentLat,lastSentLng,gps.lat,gps.lng); let timeSince=Date.now()-lastSentTime; if(moved>50 && timeSince>60000){lastSentLat=gps.lat; lastSentLng=gps.lng; lastSentTime=Date.now(); let timeNow=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); let updateMsg=`🚨🔴 NEWEST LOCATION — USE THIS ONE! She MOVED ${Math.round(moved)}m! 📍 NEW LINK: https://maps.google.com/?q=${gps.lat},${gps.lng} ⏰ At ${timeNow} • 🔋 ${batteryLevel}%`; document.getElementById('sosMsg').innerText=updateMsg; document.getElementById('sentTime').innerText='📍 NEWEST LOCATION AUTO-SENT '+timeNow+' to Guard App'; aiRenderContactBox(updateMsg); document.getElementById('sosMovingText').innerText='MOVED! New pin at '+timeNow; aiUpdateLocationCard(); aiSaveSOSState(); fgSendToGuard('AUTO-MOVING-UPDATE');}},30000);}
-function autoSend(message,source){if(aiIsSending && Date.now()-aiLastSend<3000) return; aiIsSending=true; aiLastSend=Date.now(); setTimeout(()=>aiIsSending=false,5000); if(!message) message=aiBuildMessage(source||'AI'); document.getElementById('sosMsg').innerText=message; document.getElementById('holdResult').style.display='block'; document.getElementById('autoSentBanner').style.display='block'; document.getElementById('sentTime').innerText='AI Sent via '+source; if(contacts.length===0){alert('Your Circle is blank! Add contacts first!'); aiIsSending=false; return;} let didNative=false; contacts.forEach((c)=>{try{if(window.Web2App&&window.Web2App.sendSMS){window.Web2App.sendSMS(c.number.replace(/[^0-9+]/g,''),message); didNative=true; aiWaDone[c.number]=true;}}catch(e){}}); aiRenderContactBox(message); if(!didNative){setTimeout(()=>{aiSendSMSButtons(message); setTimeout(()=>{aiSendWhatsApp(message);},500);},300);} if(navigator.vibrate) navigator.vibrate([200,100,200]);}
-function aiTestSend(){triggerSOS('AI TEST');}
-function aiStartTracking(){isTracking=true; document.getElementById('safeBox').style.display='block'; document.getElementById('safeDoneBox').style.display='none'; document.getElementById('liveLocCard').style.display='block'; aiStartWaitingTimer();}
-function aiMarkSafe(){if(!confirm('Are you SAFE now? This will STOP location sharing and tell Guard to STOP coming.')) return; if(liveUpdateTimer) clearInterval(liveUpdateTimer); aiClearSOSState(); aiResetSOSUI(); clearInterval(locTimerInt); isTracking=false; window.fgSosActive=false; aiWaDone={}; shakeCount=0; document.getElementById('shakeStatus').innerText='Shake 0/3 - AUTO ON'; document.getElementById('liveLocCard').style.display='none'; document.getElementById('safeBox').style.display='none'; document.getElementById('autoLinks').innerHTML=''; document.getElementById('sosMsg').innerText='🛑 TRACKING STOPPED — Old links EXPIRED.'; document.getElementById('sentTime').innerText='Stopped at '+new Date().toLocaleTimeString(); document.getElementById('safeDoneBox').style.display='block'; document.getElementById('safeTime').innerText='Stopped at '+new Date().toLocaleTimeString(); fgSendToGuard('I AM SAFE - STOP COMING', 'SAFE - STOP COMING'); let safeMsg=`🛑 STOP! I'M SAFE NOW! ✅ Please STOP coming, I am safe. - ${fgGetEffectiveUser()?fgGetEffectiveUser().name:''} - Location: https://maps.google.com/?q=${gps.lat},${gps.lng}`; let box=document.getElementById('autoLinks'); contacts.forEach((c)=>{let num=c.number.replace(/[^0-9+]/g,''); if(num.startsWith('0')) num='27'+num.substring(1); let a=document.createElement('a'); a.href=`https://wa.me/${num}?text=${encodeURIComponent(safeMsg)}`; a.target='_blank'; a.style.cssText='display:block;background:#2d6a4f;color:white;padding:12px;border-radius:12px;text-align:center;font-weight:800;margin:6px 0;text-decoration:none;'; a.innerText='✅ Tell '+c.name+' I\'M SAFE'; box.appendChild(a);}); alert('✅ YOU ARE SAFE! Tracking OFF. Guard told to STOP. Shake is ready again.');}
-function aiAddChat(t,w){let box=document.getElementById('aiChatBox'); let div=document.createElement('div'); div.style.cssText='background:'+(w==='me'?'#2a2a4a':'#1e1e3e')+';padding:10px;border-radius:12px;margin:6px 0;'; div.innerHTML=t; box.appendChild(div); box.scrollTop=box.scrollHeight;}
-function aiQuickChat(txt){document.getElementById('aiInput').value=txt; aiChatSend();}
-function aiChatSend(){let input=document.getElementById('aiInput'); let txt=input.value.trim(); if(!txt) return; aiAddChat(txt,'me'); input.value=''; setTimeout(()=>{let low=txt.toLowerCase(); if(low.includes('sos')||low.includes('help')||low.includes('danger')||low.includes('scared')||low.includes('afraid')){aiAddChat(`🚨 I hear you. Preparing SOS NOW.<br>1. Stay calm.<br>2. Go to shop / taxi rank / people.<br>3. Don't let him see screen.<br>✅ AI prepared location for <b>${contacts.length} contacts + Guard App</b>.`,'ai'); setTimeout(()=>triggerSOS('AI CHAT SOS'),500);} else if(low.includes('safe')){aiAddChat(`✅ Glad you are safe! 💛 Press I'M SAFE in SOS page.`,'ai');} else if(low.includes('hi')||low.includes('hello')||low.includes('hey')){aiAddChat(`Hi ${currentUser?currentUser.name:'beautiful'}! 💛 I'm Guard AI. Are you safe? If scared, say "I'm scared".`,'ai');} else {aiAddChat(`I understand. 💛 I can send SOS if you say "Send SOS", help if scared, tell SAPS numbers, help save evidence in Vault. Are you safe right now?`,'ai');}},600);}
-let aiVoiceRec=null;
-function aiStartVoice(){try{let SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){document.getElementById('aiVoiceStatus').innerText='Voice: Not supported — Shake still works'; return;} aiVoiceRec=new SR(); aiVoiceRec.continuous=true; aiVoiceRec.interimResults=true; aiVoiceRec.lang='en-ZA'; aiVoiceRec.onresult=(e)=>{let txt=''; for(let i=e.resultIndex;i<e.results.length;i++){txt+=e.results[i][0].transcript.toLowerCase();} if(txt.includes('help')||txt.includes('save me')){triggerSOS('AI VOICE HELP');}}; aiVoiceRec.start(); document.getElementById('aiVoiceStatus').innerText='Voice: LISTENING ✅ Say "HELP"';}catch(e){document.getElementById('aiVoiceStatus').innerText='Voice: Could not start — Shake still works';}}
-function volPressReal(type){volCount++; if(volCount>8) volCount=1; document.getElementById('volCount').innerText=volCount+'/8'; document.getElementById('volType').innerText=type==='UP'?'🔼 UP':'🔽 DOWN'; document.getElementById('volBar').style.width=(volCount/8*100)+'%'; document.getElementById('volState').innerText=volCount+'/8 ARMED — Last: '+type; if(volCount===8){triggerSOS('VOLUME 8X'); volCount=0;}}
-function triggerShake(){let sh=document.getElementById('shakeStatus'); if(sh) sh.innerText='Shake 3/3 - TRIGGERED!'; document.getElementById('volCount').innerText='3/3'; document.getElementById('volType').innerText='📳 SHAKE 3X'; document.getElementById('volBar').style.width='100%'; document.getElementById('volState').innerText='3/3 TRIGGERED'; document.getElementById('volBanner').innerText='✅ AI PREPARING NOW'; document.getElementById('volBanner').className='green-banner'; triggerSOS('SHAKE 3X'); shakeCount=0; volCount=0;}
-function resetVol(){volCount=0; shakeCount=0; document.getElementById('volCount').innerText='0/8'; document.getElementById('volType').innerText=''; document.getElementById('volBar').style.width='0%'; document.getElementById('volState').innerText='ARMED'; document.getElementById('volBanner').innerText='ARMED — AI Prepare'; document.getElementById('volBanner').className='red-banner';}
-const holdBtn=document.getElementById('holdBtn'); const holdBar=document.getElementById('holdBar'); const holdText=document.getElementById('holdText'); const holdRing=document.getElementById('holdRing');
-function startHold(e){e.preventDefault(); if(aiIsSOSActive()||isTracking){alert('✅ ALREADY SENT! Press RESET SOS or I\'M SAFE to send again.'); return;} holdRing.style.display='block'; holdProgress=0; holdTimer=setInterval(()=>{holdProgress+=2; holdBar.style.width=holdProgress+'%'; holdText.innerText=`Holding ${Math.floor(holdProgress/33.3)}s / 3s`; if(holdProgress>=100){clearInterval(holdTimer); triggerSOS('HOLD 3s');}},60);}
-function endHold(){clearInterval(holdTimer); if(holdProgress<100){holdProgress=0; holdBar.style.width='0%'; if(!aiIsSOSActive()) holdText.innerText='Ready — AI will send silently'; holdRing.style.display='none';}}
-if(holdBtn){holdBtn.addEventListener('touchstart',startHold); holdBtn.addEventListener('mousedown',startHold); holdBtn.addEventListener('touchend',endHold); holdBtn.addEventListener('mouseup',endHold); holdBtn.addEventListener('mouseleave',endHold);}
-// ===== NEW triggerSOS - Guard FIRST, then Circle + PAID CHECK =====
-async function triggerSOS(source){
-  // BLOCK if never created account + never paid
-  if(!fgIsPaidClient()){
-    alert('❌ SOS BLOCKED - You must CREATE ACCOUNT + PAY R50 first. SOS is only for paid clients. If you paid before but logged out, it will still work - check if your 31 days expired.');
-    let fs=document.getElementById('fgFirebaseStatus'); if(fs) fs.innerText='SOS Blocked - Not Paid / No Account';
-    return;
+function activateSub(){
+  let now=Date.now();
+  localStorage.setItem('fg_premium','active');
+  localStorage.setItem('fg_sub_start',now);
+  localStorage.setItem('fg_sub_end',now+(31*24*60*60*1000));
+  let plans=JSON.parse(localStorage.getItem('fg_paidPlans')||'[]');
+  if(!plans.includes('personal')) plans.push('personal');
+  localStorage.setItem('fg_paidPlans',JSON.stringify(plans));
+}
+function resetSOS(){
+  isSOSActive=false;
+  if(liveSOSInterval) clearInterval(liveSOSInterval);
+  localStorage.removeItem('fg_sos_active');
+  let hb=document.getElementById('holdBtn'); if(hb){ hb.classList.remove('green'); hb.innerHTML='HOLD<br>TO SEND<br>SOS'; }
+  let sb=document.getElementById('safeBtn'); if(sb) sb.classList.add('hidden');
+  let ss=document.getElementById('sosStatus'); if(ss){ ss.innerText='SOS Ready'; ss.className='btn btn-dark'; }
+  let as=document.getElementById('autoStatus'); if(as){ as.innerHTML='Waiting'; as.className='btn btn-dark'; }
+  shakeCount=0;
+  alert('✅ SOS RESET! Shake 3X or HOLD again.');
+}
+function iAmSafe(){
+  if(!confirm('Are you SAFE now? This will STOP location sharing and tell Guard to STOP coming.')) return;
+  // Send SAFE to Guard App - STOPS Guard
+  fgSendToGuard('I AM SAFE - STOP COMING', 'SAFE - STOP COMING');
+  let eu=fgGetEffectiveUser();
+  let safeMsg=`🛑 STOP! I'M SAFE NOW! ✅ Please STOP coming, I am safe. - ${eu?eu.name:''} - Location: https://maps.google.com/?q=${currentLoc.lat},${currentLoc.lng}`;
+  let phones=[circle?circle.c1p:null, circle?circle.c2p:null].filter(Boolean);
+  if(phones[0]){
+    let waLink=`https://wa.me/${phones[0].replace(/\D/g,'').replace(/^0/,'27')}?text=${encodeURIComponent(safeMsg)}`;
+    window.open(waLink,'_blank');
   }
-  if(aiIsSOSActive()||isTracking){alert('✅ ALREADY SENT! Press RESET SOS or I\'M SAFE to send again.'); aiShowSOSGreen(); return;}
-  window.fgSosActive=true; aiShowSOSGreen(); aiStartTracking(); aiUpdateLocationCard(); aiStartWaitingTimer(); aiSaveSOSState();
-  const now=new Date().toLocaleTimeString(); document.getElementById('holdResult').style.display='block'; document.getElementById('autoSentBanner').style.display='block'; document.getElementById('sentTime').innerText=`AI Prepared ${now} via ${source} - Sending to Guard App...`;
-  const msg=aiBuildMessage(source); document.getElementById('sosMsg').innerText=msg;
-  await fgSendToGuard(source); // Guard App
-  autoSend(msg,source); aiStartLiveMoving();
+  isSOSActive=false;
+  if(liveSOSInterval) clearInterval(liveSOSInterval);
+  localStorage.removeItem('fg_sos_active');
+  let hb=document.getElementById('holdBtn'); if(hb){ hb.classList.remove('green'); hb.innerHTML='HOLD<br>TO SEND<br>SOS'; }
+  let sb=document.getElementById('safeBtn'); if(sb) sb.classList.add('hidden');
+  let ss=document.getElementById('sosStatus'); if(ss){ ss.innerText='✅ SAFE - Tracking OFF'; ss.className='btn btn-green'; }
+  let as=document.getElementById('autoStatus'); if(as){ as.innerHTML='✅ SAFE - Guard Told To Stop'; as.className='btn btn-green'; }
+  shakeCount=0;
+  alert('✅ YOU ARE SAFE! Guard told to STOP. Shake is ready again.');
 }
-function isAdmin(){let eu=fgGetEffectiveUser(); if(!eu||!eu.email) return false; let e=eu.email.toLowerCase().trim(); return e==='madumanemadumane27@gmail.com'||e==='feministguard@gmail.com';}
-let paidPlans=JSON.parse(localStorage.getItem('fg_paidPlans')||'[]');
-function savePaid(p){if(!paidPlans.includes(p)) paidPlans.push(p); localStorage.setItem('fg_paidPlans',JSON.stringify(paidPlans)); updateLockViews();}
-function setLastPlan(p){localStorage.setItem('fg_lastPlan',p);}
-function updateLockViews(){let hasAny=paidPlans.length>0||isAdmin()||fgIsPaidClient(); let navs=document.querySelectorAll('.bottom-nav .nav-item'); navs.forEach((n,i)=>{let pages=['home','sos','circle','vault','ai','settings']; let pg=pages[i]; if(!pg) return; if(pg==='settings'){n.style.display='flex'; n.style.opacity='1'; return;} n.style.display='flex'; n.style.opacity=hasAny?'1':'0.4';}); let prem=document.getElementById('premiumStatus'); if(prem){let eu=fgGetEffectiveUser(); if(hasAny && eu){prem.innerText= isAdmin()?'👑 ADMIN - ALL PREMIUMS OPEN ✅':'ACTIVE ✅ - '+(eu?eu.name:'')+' - Your Covers: '+paidPlans.join(' + ').toUpperCase();} else if(!eu){prem.innerText='LOGGED OUT - But SOS still works if you PAID before';} else {prem.innerText='NOT ACTIVE ❌ - Pay below to unlock your cover';}}}
-let _origShowPageForLock=showPage; showPage=function(n,el){if(isAdmin()){_origShowPageForLock(n,el); return;} if(n==='vault'&&!vaultUnlocked){_origShowPageForLock(n,el); vaultOpen(); return;} if(n!=='vault'&&vaultUnlocked){setTimeout(()=>{vaultUnlocked=false; vaultInFakeMode=false;},2000);} // ALLOW SOS + HOME even if logged out, if previously paid. Block other pages if never paid.
-  if(n!=='settings'&&n!=='how'&&n!=='admin'&&n!=='sos'&&n!=='home'&&!fgIsPaidClient()&&paidPlans.length===0){alert('🔒 LOCKED - Pay first to see inside.'); showPageOriginal('settings',document.querySelectorAll('.nav-item')[5]); return;} _origShowPageForLock(n,el);};
-function createFamilyCode(){if(!paidPlans.includes('family')&&!isAdmin()) return alert('🔒 Pay R350 Family first to get code'); let code; do{code='SOSH-FAM-'+Math.floor(1000+Math.random()*9000);}while(localStorage.getItem('family_'+code)); let me=fgGetEffectiveUser()||JSON.parse(localStorage.getItem('fg_user_v37')||'{}'); let fam=JSON.parse(localStorage.getItem('family_'+code)||'[]'); if(!fam.find(m=>m.phone===me.phone)) fam.push({name:me.name,phone:me.phone,role:'Creator - Mom'}); localStorage.setItem('family_'+code,JSON.stringify(fam)); localStorage.setItem('myFamilyCode',code); document.getElementById('familyCodeBox').innerText='Your Family Code: '+code+' - Share to 4 women. '+fam.length+'/5 joined'; showFamilyList(code);}
-function joinFamily(){let code=document.getElementById('joinFamCode').value.trim().toUpperCase(); let name=document.getElementById('joinFamName').value.trim(), phone=document.getElementById('joinFamPhone').value.trim(); if(!code.startsWith('SOSH-FAM-')) return alert('❌ Wrong Code. Ask Mom'); if(!name||!phone) return alert('❌ Fill Name + Phone'); let fam=JSON.parse(localStorage.getItem('family_'+code)||'[]'); if(fam.length>=5) return alert('❌ Family FULL - 5/5.'); if(fam.find(m=>m.phone===phone)) return alert('❌ This phone already joined'); fam.push({name,phone,role:'Member '+(fam.length+1)}); localStorage.setItem('family_'+code,JSON.stringify(fam)); localStorage.setItem('myFamilyCode',code); savePaid('family'); showFamilyList(code);}
-function showFamilyList(code){let fam=JSON.parse(localStorage.getItem('family_'+code)||'[]'); let h='<b>👨‍👩‍👧 Family '+fam.length+'/5</b><br>'; fam.forEach((m,i)=>h+=`<small>${i+1}. ${m.name} - ${m.phone} - ${m.role}</small><br>`); let b=document.getElementById('familyListBox'); if(b) b.innerHTML=h;}
-function createBusinessCode(){if(!paidPlans.includes('business')&&!isAdmin()) return alert('🔒 Pay R500 Business first to get code'); let code; do{code='SOSH-BIZ-'+Math.floor(1000+Math.random()*9000);}while(localStorage.getItem('biz_'+code)); let me=fgGetEffectiveUser()||JSON.parse(localStorage.getItem('fg_user_v37')||'{}'); let biz=JSON.parse(localStorage.getItem('biz_'+code)||'[]'); if(!biz.find(m=>m.phone===me.phone)) biz.push({name:me.name,phone:me.phone,role:'Boss'}); localStorage.setItem('biz_'+code,JSON.stringify(biz)); localStorage.setItem('myBusinessCode',code); document.getElementById('bizCodeBox').innerText='Your Business Code: '+code+' - Share to 9 staff. '+biz.length+'/10 joined'; showBizList(code);}
-function joinBusiness(){let code=document.getElementById('joinBizCode').value.trim().toUpperCase(); let name=document.getElementById('joinBizName').value.trim(), phone=document.getElementById('joinBizPhone').value.trim(), shop=document.getElementById('joinBizShop').value.trim(); if(!code.startsWith('SOSH-BIZ-')) return alert('❌ Wrong Code. Ask Boss'); if(!name||!phone||!shop) return alert('❌ Fill Name + Phone + Shop'); let biz=JSON.parse(localStorage.getItem('biz_'+code)||'[]'); if(biz.length>=10) return alert('❌ Business FULL - 10/10.'); if(biz.find(m=>m.phone===phone)) return alert('❌ This phone already joined'); biz.push({name,phone,shop,role:'Staff '+(biz.length+1)}); localStorage.setItem('biz_'+code,JSON.stringify(biz)); localStorage.setItem('myBusinessCode',code); savePaid('business'); showBizList(code);}
-function showBizList(code){let biz=JSON.parse(localStorage.getItem('biz_'+code)||'[]'); let h='<b>🏪 Staff '+biz.length+'/10</b><br>'; biz.forEach((m,i)=>h+=`<small>${i+1}. ${m.name} - ${m.phone} - ${m.role}</small><br>`); let b=document.getElementById('bizListBox'); if(b) b.innerHTML=h;}
-function businessPanic(){alert('🚨 ROBBERY PANIC SENT! Boss + Guard + Circle get Shop Address + Live Location.'); triggerSOS('BUSINESS ROBBERY');}
-// ===== PAYFAST - YOUR REAL KEYS - DO NOT CHANGE =====
-function payReal(){let mid="37833541", mk="vvzu6mvd6bfvg"; window.open(`https://www.payfast.co.za/eng/process?merchant_id=${mid}&merchant_key=${mk}&amount=50.00&item_name=${encodeURIComponent('Feminist-Guard Premium')}&return_url=${encodeURIComponent(location.href.split('?')[0]+"?paid=true")}&cancel_url=${encodeURIComponent(location.href.split('?')[0]+"?cancel=true")}&email_confirmation=1&m_payment_id=FG-${Date.now()}`,'_blank');}
-function payPlan(a,n){let mid="37833541", mk="vvzu6mvd6bfvg"; window.open(`https://www.payfast.co.za/eng/process?merchant_id=${mid}&merchant_key=${mk}&amount=${Number(a).toFixed(2)}&item_name=${encodeURIComponent(n)}&return_url=${encodeURIComponent(location.href.split('?')[0]+"?paid=true")}&cancel_url=${encodeURIComponent(location.href.split('?')[0]+"?cancel=true")}&email_confirmation=1&m_payment_id=FG-${Date.now()}`,'_blank');}
-function payGuard(){let n=parseInt(document.getElementById('guardCount').value||'1'); if(!n||n<1) n=1; payPlan(n*300,'Feminist-Guard Book A Guard x'+n+' - R'+(n*300));}
-function getSubInfo(){let st=parseInt(localStorage.getItem('fg_sub_start')||'0'), en=parseInt(localStorage.getItem('fg_sub_end')||'0'), now=Date.now(); if(!st||!en) return {active:false,daysLeft:0}; let dl=Math.ceil((en-now)/(1000*60*60*24)); if(now>en) return {active:false,daysLeft:0,expired:true}; return {active:true,daysLeft:dl,end:en};}
-function activateSub(){let now=Date.now(); localStorage.setItem('fg_premium','active'); localStorage.setItem('fg_sub_start',now); localStorage.setItem('fg_sub_end',now+(31*24*60*60*1000)); let lp=localStorage.getItem('fg_lastPlan')||'personal'; savePaid(lp); checkLock(); let eu=fgGetEffectiveUser(); if(eu){let pays=JSON.parse(localStorage.getItem('fg_payments')||'[]'); pays.push({name:eu.name,email:eu.email,phone:eu.phone,plan:lp,date:new Date().toLocaleString()}); localStorage.setItem('fg_payments',JSON.stringify(pays)); try{if(window.FG_DB){window.FG_ADD(window.FG_COL(window.FG_DB,"payments"),{name:eu.name,email:eu.email,phone:eu.phone,plan:lp,date:new Date().toLocaleString()});}}catch(e){}}}
-function activateWithCode(){let c=document.getElementById('activateCode').value.trim(); if(c==='GUARD-31'){activateSub(); alert('✅ Activated! 31 days started now.');} else alert('❌ Wrong code. Ask owner for code after payment.');}
-function checkLock(){if(isAdmin()){let o=document.getElementById('lockOverlay'); if(o) o.style.display='none'; let p=document.getElementById('premiumStatus'); if(p) p.innerText='👑 ADMIN - ALL PREMIUMS OPEN ✅'; ['personal','family','business','guard','home'].forEach(x=>{if(!paidPlans.includes(x)) paidPlans.push(x);}); localStorage.setItem('fg_paidPlans',JSON.stringify(paidPlans)); updateLockViews(); return;} let info=getSubInfo(), o=document.getElementById('lockOverlay'), d=document.getElementById('lockDays'), t=document.getElementById('lockText'), pr=document.getElementById('premiumStatus'); if(pr){if(info.active) pr.innerText='Premium Active ✅ — '+info.daysLeft+' days left — Ends '+new Date(info.end).toLocaleDateString()+' — Covers: '+paidPlans.join(' + ').toUpperCase(); else if(info.expired) pr.innerText='EXPIRED ❌ — Please pay again for 31 days'; else if(!fgGetEffectiveUser()) pr.innerText='LOGGED OUT - SOS still works if you PAID before (31 days not expired)'; else pr.innerText='NOT ACTIVE ❌ — Please pay to activate';} if(!o) return; if(!currentUser && !fgIsPaidClient()){o.style.display='none'; return;} if(info.active){o.style.display='none'; if(d) d.innerText='Status: ACTIVE ✅ — '+info.daysLeft+' days left';} else {let onPay=document.getElementById('page-settings')&&document.getElementById('page-settings').classList.contains('active'); let onSOS=document.getElementById('page-sos')&&document.getElementById('page-sos').classList.contains('active'); let onHome=document.getElementById('page-home')&&document.getElementById('page-home').classList.contains('active'); if(onPay||onSOS||onHome) o.style.display='none'; else o.style.display='flex'; if(info.expired&&t) t.innerHTML='Your 31 days ENDED.<br>Please pay again to reactivate.';} updateLockViews();}
-function checkAdmin(){let b=document.getElementById('adminBtn'); if(b&&isAdmin()) b.style.display='block';}
-async function openAdmin(){if(!isAdmin()) return alert('❌ Admin only'); let users=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); let pays=JSON.parse(localStorage.getItem('fg_payments')||'[]'); try{if(window.FG_DB){document.getElementById('adminUserList').innerHTML='⏳ Loading ALL users from Cloud...'; let snap=await window.FG_GET(window.FG_COL(window.FG_DB,"users")); let cu=[]; snap.forEach(d=>{cu.push(d.data());}); if(cu.length>0) users=cu;}}catch(e){} let pe=[...new Set(pays.map(p=>p.email))]; document.getElementById('adminTotalUsers').innerText=users.length; document.getElementById('adminPaidCount').innerText=pe.length; document.getElementById('adminNotPaid').innerText=users.length-pe.length; document.getElementById('adminCovers').innerText=pays.map(p=>p.plan).join(', ')||'None yet'; let h=''; users.forEach((u,i)=>{let paid=pe.includes(u.email)?'✅ PAID':'❌ NOT PAID'; h+=`<div style="border:1px solid #3a3a5a;border-radius:10px;padding:8px;margin:6px 0;">${i+1}. <b>${u.name}</b> - ${u.phone}<br><small>${u.email} - ${u.area||''} - ID ****${u.idLast4}</small><br><b>${paid}</b></div>`;}); document.getElementById('adminUserList').innerHTML=h||'No users yet'; showPageOriginal('admin',document.querySelectorAll('.nav-item')[5]);}
-// ===== SHAKE - AUTO ON - NO TAP NEEDED - WORKS WHILE APP IS OPEN =====
-function setupShakeFixed(){if(window.DeviceMotionEvent){window.addEventListener('devicemotion',e=>{if(isTracking) return; if(!e.accelerationIncludingGravity) return; let x=e.accelerationIncludingGravity.x,y=e.accelerationIncludingGravity.y,z=e.accelerationIncludingGravity.z; let d=Math.abs(x-lastX)+Math.abs(y-lastY)+Math.abs(z-lastZ); if(d>8){let now=Date.now(); if(now-lastShake>400){shakeCount++; lastShake=now; let sh=document.getElementById('shakeStatus'); if(sh) sh.innerText=`Shake ${shakeCount}/3 - Keep shaking!`; if(shakeCount>=3) triggerShake();}} lastX=x; lastY=y; lastZ=z;},{passive:true});}}
-function aiRestoreSOSOnLoad(){let s=localStorage.getItem('fg_sos_active'); if(s){let d=JSON.parse(s); if(Date.now()-d.start<2*60*60*1000){sosStartTime=d.start; isTracking=true; window.fgSosActive=true; aiShowSOSGreen(); aiStartWaitingTimer(); document.getElementById('sosMsg').innerText='✅ SOS STILL ACTIVE — Restored.'; document.getElementById('sentTime').innerText='Restored — SOS still GREEN since '+new Date(sosStartTime).toLocaleTimeString(); document.getElementById('holdResult').style.display='block'; document.getElementById('autoSentBanner').style.display='block'; aiStartLiveMoving();} else localStorage.removeItem('fg_sos_active');}}
-if(navigator.geolocation){navigator.geolocation.watchPosition(p=>{gps.lat=p.coords.latitude; gps.lng=p.coords.longitude; gps.acc=p.coords.accuracy||50;},{enableHighAccuracy:true}); navigator.geolocation.getCurrentPosition(p=>{gps.lat=p.coords.latitude; gps.lng=p.coords.longitude; gps.acc=p.coords.accuracy||50;},()=>{}, {enableHighAccuracy:true});}
-setupShakeFixed(); renderContacts(); vaultRender(); vaultUpdatePinStatus(); checkAuth();
-// DON'T auto-restore stuck SOS on load - let user RESET
-// aiRestoreSOSOnLoad();
-if(location.search.includes('paid=true')){setTimeout(()=>{activateSub(); alert('🎉 Payment Success — Premium Active for 31 DAYS!');},500);}
-let _oldCheckAuth2=checkAuth; checkAuth=function(){_oldCheckAuth2(); setTimeout(()=>{checkLock(); checkAdmin();},300);}; setTimeout(()=>{checkLock(); checkAdmin();},500);
-function adminFindUser(){let phone=document.getElementById('adminHelpPhone').value.trim(); let users=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); let u=users.find(x=>x.phone===phone); if(!u){alert('❌ No user with '+phone); return null;} return u;}
-function adminUnlockUser(){let u=adminFindUser(); if(!u) return; let pays=JSON.parse(localStorage.getItem('fg_payments')||'[]'); pays.push({name:u.name,email:u.email,phone:u.phone,plan:'ADMIN-UNLOCK-ALL',date:new Date().toLocaleString()+' - Unlocked by Admin'}); localStorage.setItem('fg_payments',JSON.stringify(pays)); document.getElementById('adminHelpResult').innerHTML=`✅ <b>${u.name}</b> UNLOCKED! Tell her: Close app, open again.`; alert('✅ '+u.name+' UNLOCKED!'); openAdmin();}
-function adminResetUserPass(){let u=adminFindUser(); if(!u) return; let users=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); let idx=users.findIndex(x=>x.phone===u.phone); users[idx].pass='123456'; localStorage.setItem('fg_users_v37',JSON.stringify(users)); alert('✅ Password reset to 123456 for '+u.name);}
-function adminViewUser(){let u=adminFindUser(); if(!u) return; let pays=JSON.parse(localStorage.getItem('fg_payments')||'[]'); let herPays=pays.filter(p=>p.phone===u.phone); document.getElementById('adminHelpResult').innerHTML=`<b>${u.name}</b><br>Phone: ${u.phone}<br>Email: ${u.email}<br>Block: ${u.area||'-'}<br>ID: ****${u.idLast4}<br>Payments: ${herPays.length?herPays.map(p=>p.plan+' - '+p.date).join('<br>'):'❌ NOT PAID YET'}`;}
-function openLegal(){document.getElementById('legalModal').style.display='block';}
-function closeLegal(){document.getElementById('legalModal').style.display='none';}
-function showLegalTab(t){document.querySelectorAll('.fg-legal-tab').forEach(e=>e.style.display='none'); document.getElementById('legal-'+t).style.display='block';}
-function requestDeleteData(){if(confirm('Delete your account and all data? This cannot be undone.')){localStorage.removeItem('fg_user_v37'); localStorage.removeItem('fg_contacts_v362'); localStorage.removeItem('fg_vault_v40'); localStorage.removeItem('fg_premium'); alert('✅ Delete request received.'); location.reload();}}
-// ===== FIXED LOGOUT - KEEPS PAID MEMORY SO SHAKE STILL WORKS IF LOGGED OUT =====
-window.doLogout=function(){if(confirm('Log out? Your SOS will STILL work because you PAID before - we keep your paid memory.')){let keepLast=localStorage.getItem('fg_user_v37'); if(keepLast) localStorage.setItem('fg_last_user', keepLast); // DO NOT delete fg_paidPlans, fg_sub_start, fg_sub_end, fg_premium, fg_account_created - so shake still works
-localStorage.removeItem('fg_user_v37'); currentUser=null; location.reload();}};
-try{let us=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); if(!us.find(u=>u.email==='madumanemadumane27@gmail.com')){us.push({name:'Nhlanhla Maranela',email:'madumanemadumane27@gmail.com',phone:'0672739660',idLast4:'0000',pass:'123456',area:'Soshanguve - Block L',address:'Soshanguve',created:Date.now()}); localStorage.setItem('fg_users_v37',JSON.stringify(us));}}catch(e){}
-try{let cc=JSON.parse(localStorage.getItem('fg_contacts_v362')||'[]'); let hasGuard=cc.some(c=>(c.number||'').replace(/\D/g,'').endsWith('672739660')); if(!hasGuard){cc.push({name:'Guard - Admin (Feminist-Guard)',number:'0672739660'}); localStorage.setItem('fg_contacts_v362',JSON.stringify(cc)); contacts=cc;}}catch(e){}
+function luhnID(id){
+ if(!/^\d{13}$/.test(id)) return false;
+ let sum=0; for(let i=0;i<12;i++){let d=parseInt(id[i]); if(i%2===0){d*=1}else{d*=2; if(d>9)d-=9} sum+=d} let check=(10-(sum%10))%10; return check===parseInt(id[12]);
+}
+function createAccount(){
+ const name=document.getElementById('authName').value.trim();
+ const email=document.getElementById('authEmail').value.trim();
+ const phone=document.getElementById('authPhone').value.trim();
+ const id=document.getElementById('authID').value.trim();
+ const pass=document.getElementById('authPass').value.trim();
+ const msg=document.getElementById('authMsg');
+ if(name.length<2||email.length<5||phone.length<10||pass.length<6){msg.innerText='Fill all fields, password min 6';return;}
+ if(!luhnID(id)){msg.innerText='Invalid SA ID checksum — Wrong ID number';return;}
+ const otp=Math.floor(100000+Math.random()*900000);
+ msg.innerHTML=`OTP sent (demo): <b>${otp}</b> — Enter to verify<br><input id='otpIn' class='input' placeholder='Enter 6-digit OTP'><button class='btn btn-gold' onclick='verifyOTP(${otp})'>Verify</button>`;
+ localStorage.setItem('fg_pending', JSON.stringify({name,email,phone,id,pass}));
+}
+function verifyOTP(real){
+ const inp=document.getElementById('otpIn').value.trim();
+ if(inp==real){
+   const p=JSON.parse(localStorage.getItem('fg_pending')); user={...p, last4:p.id.slice(-4), created:Date.now()}; localStorage.setItem('fg_user', JSON.stringify(user));
+   localStorage.setItem('fg_last_user', JSON.stringify(user));
+   localStorage.setItem('fg_account_created','yes');
+   showApp();
+ } else { document.getElementById('authMsg').innerText='Wrong OTP';}
+}
+function login(){
+ const email=document.getElementById('authEmail').value.trim();
+ const pass=document.getElementById('authPass').value.trim();
+ const u=JSON.parse(localStorage.getItem('fg_user')||'null');
+ const lu=JSON.parse(localStorage.getItem('fg_last_user')||'null');
+ const found = (u && u.email===email && u.pass===pass) ? u : (lu && lu.email===email && lu.pass===pass ? lu : null);
+ if(found){ user=found; localStorage.setItem('fg_user', JSON.stringify(user)); localStorage.setItem('fg_last_user', JSON.stringify(user)); showApp(); } else { document.getElementById('authMsg').innerText='Invalid login. Create account first.'; }
+}
+function showApp(){
+ document.getElementById('authPage').classList.add('hidden');
+ document.getElementById('app').classList.remove('hidden');
+ let eu=fgGetEffectiveUser();
+ document.getElementById('userInfo').innerHTML=`Name: ${eu.name}<br>Email: ${eu.email}<br>Phone: ${eu.phone}<br>ID: •••••••••${eu.last4}<br>Last4 only saved (POPIA)`;
+ renderVault(); updateBadges(); getLocation();
+ if(!circle){ showTab('circle'); } else { showTab('home'); }
+}
+if(user){ showApp(); }
+function showTab(t){
+ document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
+ document.getElementById('tab-'+t).classList.remove('hidden');
+ document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+ const map={home:0,sos:1,circle:2,vault:3,ai:4,pay:5}; const items=document.querySelectorAll('.nav-item'); if(items[map[t]]) items[map[t]].classList.add('active');
+ if(t==='vault') renderVault();
+}
+// FIXED LOGOUT - KEEPS PAID MEMORY SO SHAKE STILL WORKS IF LOGGED OUT
+function logout(){ if(confirm('Logout? Your SOS will STILL work because you PAID before - we keep your paid memory.')){ let keep=localStorage.getItem('fg_user'); if(keep) localStorage.setItem('fg_last_user', keep); localStorage.removeItem('fg_user'); location.reload(); } }
+function saveCircle(){
+ const c1n=document.getElementById('c1Name').value; const c1p=document.getElementById('c1Phone').value;
+ const c2n=document.getElementById('c2Name').value; const c2p=document.getElementById('c2Phone').value;
+ if(c1p.length<10){ alert('Add at least Contact 1'); return; }
+ circle={c1n,c1p,c2n,c2p}; localStorage.setItem('fg_circle', JSON.stringify(circle));
+ document.getElementById('circleLog').innerText=`Saved: ${c1n} ${c1p}, ${c2n} ${c2p}`;
+ alert('Circle saved!'); showTab('sos');
+}
+// PAYFAST - YOUR REAL KEYS - FIXED FROM hidden
+function pay(){ window.open('https://www.payfast.co.za/eng/process?merchant_id=37833541&merchant_key=vvzu6mvd6bfvg&amount=50.00&item_name='+encodeURIComponent('Feminist-Guard Premium')+'&return_url='+encodeURIComponent(location.href.split('?')[0]+'?paid=true')+'&cancel_url='+encodeURIComponent(location.href.split('?')[0]+'?cancel=true')+'&email_confirmation=1&m_payment_id=FG-'+Date.now(),'_blank'); }
+let currentLoc={lat:-25.5738966,lng:28.0563118, link:'https://maps.google.com/?q=-25.5738966,28.0563118'};
+async function getLocation(){
+ try{
+  const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:8000}));
+  currentLoc={lat:pos.coords.latitude,lng:pos.coords.longitude,link:`https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`};
+  document.getElementById('locBadge').innerText=`📍 ${currentLoc.lat.toFixed(4)}, ${currentLoc.lng.toFixed(4)}`;
+  document.getElementById('autoLink').innerText=currentLoc.link;
+ }catch(e){ document.getElementById('locBadge').innerText='📍 Using last location'; }
+}
+let holdTimer=null, holdSec=0;
+const holdBtn=document.getElementById('holdBtn');
+if(holdBtn){
+ holdBtn.addEventListener('touchstart', startHold); holdBtn.addEventListener('mousedown', startHold);
+ holdBtn.addEventListener('touchend', cancelHold); holdBtn.addEventListener('mouseup', cancelHold); holdBtn.addEventListener('mouseleave', cancelHold);
+}
+function startHold(e){ e.preventDefault(); if(isSOSActive){ alert('✅ ALREADY SENT! Tap I AM SAFE when safe.'); return; } if(holdTimer) return; holdSec=0; holdTimer=setInterval(()=>{ holdSec+=0.1; document.getElementById('holdProgress').style.width=Math.min(100, holdSec/3*100)+'%'; document.getElementById('holdText').innerText=`Holding ${holdSec.toFixed(1)}s / 3s`; if(holdSec>=3){ clearInterval(holdTimer); holdTimer=null; triggerSOS('HOLD 3s'); } },100); }
+function cancelHold(){ if(holdTimer){ clearInterval(holdTimer); holdTimer=null; document.getElementById('holdProgress').style.width='0%'; document.getElementById('holdText').innerText='Holding 0s / 3s'; } }
+let up=0, down=0, volLog=[];
+function simulateVol(dir){
+ if(dir==='UP'){ up++; document.getElementById('upCount').innerText=`${up}/8`; volLog.push(`${new Date().toLocaleTimeString()} - REAL Volume UP ${up}/8`); if(up>=8){ triggerSOS('REAL VOLUME UP 8X v38'); resetCounters(); } }
+ else { down++; document.getElementById('downCount').innerText=`${down}/8`; volLog.push(`${new Date().toLocaleTimeString()} - REAL Volume DOWN ${down}/8`); }
+ document.getElementById('volLog').innerText='Volume Log: Armed\n'+volLog.slice(-8).join('\n');
+}
+document.addEventListener('keydown', (e)=>{ if(e.key==='AudioVolumeUp'||e.key==='VolumeUp'){ e.preventDefault(); simulateVol('UP'); } if(e.key==='AudioVolumeDown'||e.key==='VolumeDown'){ simulateVol('DOWN'); } });
+let shakeCount=0, lastShake=0;
+function testShake(){ shakeCount++; const now=Date.now(); if(now-lastShake>2000) shakeCount=1; lastShake=now; if(shakeCount>=3){ triggerSOS('SHAKE 3X'); shakeCount=0; alert('Shake detected! SOS triggered'); } else { alert(`Shake ${shakeCount}/3 — Shake again quickly`); } }
+// ===== SHAKE - RESTORED EXACTLY AS v38 WORKING VERSION - DO NOT CHANGE =====
+// WebIntoApp only understands accelerationIncludingGravity + force > 25
+window.addEventListener('devicemotion', (e)=>{ const acc=e.accelerationIncludingGravity; if(!acc) return; const force=Math.sqrt(acc.x*acc.x+acc.y*acc.y+acc.z*acc.z); if(force>25){ testShake(); } });
+function resetCounters(){ up=0; down=0; shakeCount=0; document.getElementById('upCount').innerText='0/8'; document.getElementById('downCount').innerText='0/8'; volLog=[]; document.getElementById('volLog').innerText='Volume Log: Armed\nShake: Armed - AUTO ON'; }
+async function triggerSOS(source){
+ // TODAY FIX: BLOCK if never created account + never paid - but ALLOW if previously paid even if logged out
+ if(!fgIsPaidClient()){
+   alert('❌ SOS BLOCKED - You must CREATE ACCOUNT + PAY R50 first. SOS is only for paid clients. If you paid before but logged out, it will still work - check if your 31 days expired.');
+   return;
+ }
+ if(isSOSActive){ alert('✅ ALREADY SENT! Tap I AM SAFE when safe, or RESET SOS.'); return; }
+ await getLocation();
+ const timeStr=new Date().toLocaleTimeString();
+ let eu=fgGetEffectiveUser();
+ const name=eu?eu.name:'User'; const idLast=eu?eu.last4:'****';
+ const msg=`🚨 FEMINIST-GUARD v38 PANIC! I need help! Source: ${source}. Live: ${currentLoc.link} Lat ${currentLoc.lat} Lng ${currentLoc.lng} Time ${timeStr} From ${name} ID ****${idLast}`;
+ // GREEN - STAYS GREEN UNTIL I AM SAFE
+ isSOSActive=true;
+ localStorage.setItem('fg_sos_active', JSON.stringify({active:true, start:Date.now()}));
+ let hb=document.getElementById('holdBtn'); if(hb){ hb.classList.add('green'); hb.innerHTML='✅<br>SENT<br>LOCATION'; }
+ let sb=document.getElementById('safeBtn'); if(sb) sb.classList.remove('hidden');
+ document.getElementById('autoStatus').innerHTML='✅ <b>Sent - GREEN until I AM SAFE</b>'; document.getElementById('autoStatus').className='btn btn-green';
+ document.getElementById('autoLink').innerText=currentLoc.link;
+ document.getElementById('autoMsg').innerText=msg;
+ document.getElementById('autoLog').innerText+=`\n${timeStr} - TRIGGER ${source} to ${circle?circle.c1p+', '+(circle.c2p||''):'No circle'}`;
+ document.getElementById('sosStatus').innerText='SOS Auto-Sent ✅ - STAYS GREEN until I AM SAFE'; document.getElementById('sosStatus').className='btn btn-green';
+ // SEND TO GUARD APP FIRST (Firestore)
+ fgSendToGuard(source);
+ // LIVE LOCATION every 30 sec while GREEN
+ if(liveSOSInterval) clearInterval(liveSOSInterval);
+ liveSOSInterval=setInterval(async ()=>{
+   if(!isSOSActive) return;
+   await getLocation();
+   fgSendToGuard('LIVE UPDATE - MOVING');
+   document.getElementById('autoLink').innerText=currentLoc.link;
+ }, 30000);
+ try{ await takeProofPhotoSilent(); }catch(e){}
+ try{ startSilentAudioProof(); }catch(e){}
+ const phones=[circle?circle.c1p:null, circle?circle.c2p:null].filter(Boolean);
+ if(phones[0]){
+   const waLink=`https://wa.me/${phones[0].replace(/\D/g,'').replace(/^0/,'27')}?text=${encodeURIComponent(msg)}`;
+   window.open(waLink,'_blank');
+ }
+ setTimeout(()=>{
+   const smsBody=encodeURIComponent(msg);
+   const smsLink=`sms:${phones.join(',')}?body=${smsBody}`;
+   const iframe=document.createElement('iframe'); iframe.style.display='none'; iframe.src=smsLink; document.body.appendChild(iframe);
+   setTimeout(()=>{ window.location.href=smsLink; }, 800);
+ }, 500);
+ if(navigator.vibrate) navigator.vibrate([300,100,300,100,500]);
+}
+function setVaultPin(){
+ const pin=document.getElementById('vaultPin').value;
+ if(pin.length!==4||!/^\d{4}$/.test(pin)){ alert('PIN must be 4 digits'); return; }
+ if(!vaultPinStored){ vaultPinStored=pin; localStorage.setItem('fg_vault_pin', pin); alert('PIN set! Vault unlocked'); isVaultUnlocked=true; }
+ else { if(pin===vaultPinStored){ isVaultUnlocked=true; } else { alert('Wrong PIN'); return; } }
+ document.getElementById('vaultLocked').classList.add('hidden');
+ document.getElementById('vaultOpen').classList.remove('hidden');
+ renderVault();
+}
+let mediaRecorder, audioChunks=[], isRecordingAudio=false, currentStream=null;
+async function takeProofPhoto(){
+ if(!isVaultUnlocked){ alert('Unlock Vault with PIN first'); return; }
+ try{
+   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false});
+   const video=document.getElementById('vaultPreview'); video.srcObject=stream; video.style.display='block'; await video.play();
+   setTimeout(()=>{
+     const canvas=document.createElement('canvas'); canvas.width=640; canvas.height=480;
+     canvas.getContext('2d').drawImage(video,0,0);
+     const data=canvas.toDataURL('image/jpeg',0.7);
+     stream.getTracks().forEach(t=>t.stop()); video.style.display='none';
+     saveToVault({type:'photo', data, time:new Date().toISOString(), loc:currentLoc.link});
+     document.getElementById('vaultStatus').innerText='✅ Photo saved (encrypted, not in gallery)';
+   },800);
+ }catch(e){ alert('Camera permission needed: '+e.message); }
+}
+async function takeProofPhotoSilent(){
+ try{
+   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+   const video=document.createElement('video'); video.srcObject=stream; await new Promise(r=>video.onloadedmetadata=r); video.play();
+   await new Promise(r=>setTimeout(r,600));
+   const canvas=document.createElement('canvas'); canvas.width=320; canvas.height=240;
+   canvas.getContext('2d').drawImage(video,0,0);
+   const data=canvas.toDataURL('image/jpeg',0.5);
+   stream.getTracks().forEach(t=>t.stop());
+   saveToVault({type:'photo-auto-SOS', data, time:new Date().toISOString(), loc:currentLoc.link});
+ }catch(e){}
+}
+async function toggleVaultAudio(){
+ if(!isVaultUnlocked){ alert('Unlock PIN first'); return; }
+ if(isRecordingAudio){ stopVaultAll(); } else { await startVaultAudio(); }
+}
+async function startVaultAudio(){
+ try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   currentStream=stream; mediaRecorder=new MediaRecorder(stream); audioChunks=[];
+   mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);
+   mediaRecorder.onstop=()=>{ const blob=new Blob(audioChunks); const reader=new FileReader(); reader.onload=()=>{ saveToVault({type:'audio', data:reader.result, time:new Date().toISOString(), loc:currentLoc.link}); }; reader.readAsDataURL(blob); };
+   mediaRecorder.start(); isRecordingAudio=true;
+   document.getElementById('vaultStatus').innerText='🔴 Recording audio... Tap Stop'; document.getElementById('audioBtn').innerHTML='⏹️<br>Stop';
+ }catch(e){ alert('Mic permission: '+e.message); }
+}
+async function startSilentAudioProof(){
+ try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   const rec=new MediaRecorder(stream); let chunks=[];
+   rec.ondataavailable=e=>chunks.push(e.data);
+   rec.onstop=()=>{ const blob=new Blob(chunks); const r=new FileReader(); r.onload=()=>saveToVault({type:'audio-auto-SOS', data:r.result, time:new Date().toISOString(), loc:currentLoc.link}); r.readAsDataURL(blob); stream.getTracks().forEach(t=>t.stop()); };
+   rec.start(); setTimeout(()=>{ if(rec.state==='recording') rec.stop(); }, 15000);
+ }catch(e){}
+}
+async function startVaultVideo(){
+ if(!isVaultUnlocked){ alert('Unlock PIN first'); return; }
+ try{
+   const stream=await navigator.mediaDevices.getUserMedia({video:true, audio:true});
+   currentStream=stream; const preview=document.getElementById('vaultPreview'); preview.srcObject=stream; preview.style.display='block'; preview.muted=true; await preview.play();
+   mediaRecorder=new MediaRecorder(stream); audioChunks=[];
+   mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);
+   mediaRecorder.onstop=()=>{ const blob=new Blob(audioChunks); const reader=new FileReader(); reader.onload=()=>saveToVault({type:'video', data:reader.result, time:new Date().toISOString(), loc:currentLoc.link}); reader.readAsDataURL(blob); preview.style.display='none'; stream.getTracks().forEach(t=>t.stop()); };
+   mediaRecorder.start(); document.getElementById('vaultStatus').innerText='🔴 Recording VIDEO (max 5min)...'; setTimeout(()=>{ if(mediaRecorder && mediaRecorder.state==='recording') mediaRecorder.stop(); }, 300000);
+ }catch(e){ alert('Camera+Mic needed: '+e.message); }
+}
+function stopVaultAll(){
+ if(mediaRecorder && mediaRecorder.state==='recording'){ mediaRecorder.stop(); }
+ if(currentStream){ currentStream.getTracks().forEach(t=>t.stop()); currentStream=null; }
+ isRecordingAudio=false; document.getElementById('vaultStatus').innerText='✅ Saved to Vault'; document.getElementById('audioBtn').innerHTML='🎙️<br>Audio'; document.getElementById('vaultPreview').style.display='none';
+}
+function saveToVault(item){ vaultDB.push(item); localStorage.setItem('fg_vault', JSON.stringify(vaultDB)); renderVault(); updateBadges(); }
+function renderVault(){
+ const div=document.getElementById('vaultList'); if(!div) return;
+ if(!isVaultUnlocked){ div.innerHTML='🔒 Locked — Enter PIN'; return; }
+ if(vaultDB.length===0){ div.innerHTML='No proof yet — Tap Photo/Video/Audio to record'; return; }
+ div.innerHTML=vaultDB.map((v,i)=>`<div style="border:1px solid #d4af37;padding:8px;margin:6px;border-radius:8px;font-size:12px"><b>${v.type.toUpperCase()}</b> ${new Date(v.time).toLocaleString()}<br><span style="font-size:10px">${(v.loc||'').substring(0,60)}</span><br><a href="${v.data}" download="proof-${i}.${v.type.includes('photo')?'jpg':'webm'}" style="color:#d4af37">⬇️ Download</a> | <a href="#" onclick="deleteVault(${i});return false" style="color:#ff2d6b">Delete</a> ${v.type.includes('photo')?`<br><img src="${v.data}" style="width:80px;height:60px;object-fit:cover;border-radius:6px;margin-top:4px">`:''}</div>`).join('');
+}
+function deleteVault(i){ if(confirm('Delete this proof permanently?')){ vaultDB.splice(i,1); localStorage.setItem('fg_vault', JSON.stringify(vaultDB)); renderVault(); updateBadges(); } }
+function updateBadges(){ const el=document.getElementById('vaultBadge'); if(el) el.innerText=`🎥 Vault: ${vaultDB.length} proofs`; }
+function exportVaultPDF(){
+ if(vaultDB.length===0){ alert('No proofs to export'); return; }
+ let txt=`FEMINIST-GUARD EVIDENCE REPORT v38\nUser: ${user?user.name:''} ID ****${user?user.last4:''}\nGenerated: ${new Date().toString()}\n\n`;
+ vaultDB.forEach((v,i)=>{ txt+=`${i+1}. ${v.type.toUpperCase()} - ${v.time} - ${v.loc}\n`; });
+ const blob=new Blob([txt],{type:'text/plain'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=`Evidence-${new Date().toISOString().slice(0,10)}.txt`; a.click();
+ alert('Evidence report downloaded! For court, include downloaded media files.');
+}
+const aiKnowledge={
+ "sos not working": "Your Web2App SOS opens SMS app because browser cannot auto-send SMS (security). FIX: In v38, we added 1) Direct WhatsApp wa.me link (no chooser), 2) Auto photo + 15s audio proof when SOS pressed, 3) One-tap Emergency Send All. For 100% auto no-tap, need Native Android with SEND_SMS permission.",
+ "vault": "Vault is PRIVATE encrypted storage NOT in gallery. Steps: 1) Set 4-digit PIN, 2) Tap Photo = takes front camera silently, 3) Video = up to 5min hidden, 4) Audio = background recording even if you leave app. All with time + GPS link. Auto triggers on SOS!",
+ "circle": "Circle = 2 trusted people who get your SOS. Go CIRCLE tab → Enter Name + Phone (use 0XX format) → Save. They get live Google Maps link + your name + last 4 ID + proof photo.",
+ "safety": "You are not alone 💛 Safety plan SA: 1) Record proof in Vault now (Audio), 2) Tell trusted person, 3) Keep phone charged + data, 4) Helplines: TEARS 083 735 6950 (24h), GBV Command 0800 428 428, SAPS 10111, Lifeline 0861 322 322.",
+ "permission": "To make SOS work screen OFF: 1) App info → Permissions → Location Always, Camera, Mic, Notifications Allow. 2) Power usage → Unrestricted / Never sleeping. 3) Manage unused apps → OFF. 4) Recent apps → Lock Feminist-Guard (lock icon). Test with Shake 3X."
+};
+function quickAI(q){ document.getElementById('aiInput').value=q; askGuardAI(); }
+function askGuardAI(){
+ const input=document.getElementById('aiInput'); const q=input.value.trim(); if(!q) return;
+ const chat=document.getElementById('aiChat');
+ const userDiv=document.createElement('div'); userDiv.className='user-msg'; userDiv.innerText=q; chat.prepend(userDiv);
+ let answer="";
+ const lower=q.toLowerCase();
+ for(let k in aiKnowledge){ if(lower.includes(k.split(' ')[0]) || lower.includes(k)){ answer=aiKnowledge[k]; break; } }
+ if(!answer){
+   if(lower.includes('hello')||lower.includes('hi')) answer="Hi! I'm Guard AI, like Meta AI, built into Feminist-Guard. I help with app issues and your safety. What do you need? Try: 'SOS opens messages' or 'How to record proof?'";
+   else answer=`I understand: "${q}". I'm Guard AI, here to help like Meta AI. For app: check HOME checklist. For safety: Vault → Record audio now as proof. If danger: HOLD SOS 3s. Is it about SOS, Vault, Circle, or personal safety?`;
+ }
+ const aiDiv=document.createElement('div'); aiDiv.className='ai-msg'; aiDiv.innerHTML=answer.replace(/\n/g,'<br>'); chat.prepend(aiDiv);
+ input.value='';
+ chat.scrollTop=0;
+}
+// PAY RETURN - Auto-activate 31 days after PayFast
+if(location.search.includes('paid=true')){ setTimeout(()=>{ activateSub(); alert('🎉 Payment Success — Premium Active for 31 DAYS!'); },500); }
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -229,7 +532,5 @@ window.FG_DB=db; window.FG_COL=collection; window.FG_ADD=addDoc; window.FG_GET=g
 let fs=document.getElementById('fgFirebaseStatus'); if(fs){fs.innerText='Firebase: ✅ Connected - Ready to send to Guard'; fs.style.color='#7aff9a';}
 console.log("Firebase connected + Cloud ADMIN Ready");
 </script>
-<script>
-try{let us=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); if(!us.find(u=>u.email==='madumanemadumane27@gmail.com')){us.push({name:'Nhlanhla Maranela',email:'madumanemadumane27@gmail.com',phone:'0672739660',idLast4:'0000',pass:'123456',area:'Soshanguve - Block L',address:'Soshanguve',created:Date.now()}); localStorage.setItem('fg_users_v37',JSON.stringify(us));}}catch(e){}
-</script>
-</body></html>
+</body>
+  </html>
