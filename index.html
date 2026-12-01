@@ -145,7 +145,7 @@ async function tryAutoReadOTPRegister(){try{if('OTPCredential' in window){let c=
 function startOtpTimer(){ clearInterval(otpTimerInt); otpTimerInt=setInterval(()=>{ let left=Math.max(0,Math.floor((otpExpiry-Date.now())/1000)); document.getElementById('otpTimer').innerText=left+'s'; if(left<=0){clearInterval(otpTimerInt);document.getElementById('otpError').innerText='OTP expired — Tap Resend';document.getElementById('otpError').style.display='block';} },1000); }
 function moveOtp(n){ if(document.getElementById('o'+n).value.length===1 && n<6){document.getElementById('o'+(n+1)).focus();} }
 function getEnteredOtp(){return ['o1','o2','o3','o4','o5','o6'].map(id=>document.getElementById(id).value).join('');}
-function verifyOTP(){ const entered=getEnteredOtp(); const err=document.getElementById('otpError'); if(Date.now()>otpExpiry){err.innerText='OTP expired — Resend'; err.style.display='block'; return;} if(entered!==otpCode){err.innerText='Wrong OTP — Try '+otpCode+' (demo)'; err.style.display='block'; return;} const user={name:pendingReg.name,email:pendingReg.email,phone:pendingReg.phone,idLast4:pendingReg.idLast4,pass:pendingReg.pass,area:pendingReg.area,address:pendingReg.address,created:Date.now()}; let users=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); if(users.find(u=>u.email===user.email||u.phone===user.phone)){err.innerText='Account exists with this email/phone'; err.style.display='block'; return;} users.push(user); localStorage.setItem('fg_users_v37',JSON.stringify(users)); localStorage.setItem('fg_user_v37',JSON.stringify(user)); currentUser=user; clearInterval(otpTimerInt); alert('✅ Account Created!\nName: '+user.name); checkAuth(); }
+function verifyOTP(){ const entered=getEnteredOtp(); const err=document.getElementById('otpError'); if(Date.now()>otpExpiry){err.innerText='OTP expired — Resend'; err.style.display='block'; return;} if(entered!==otpCode){err.innerText='Wrong OTP — Try '+otpCode+' (demo)'; err.style.display='block'; return;} const user={name:pendingReg.name,email:pendingReg.email,phone:pendingReg.phone,idLast4:pendingReg.idLast4,pass:pendingReg.pass,area:pendingReg.area,address:pendingReg.address,created:Date.now()}; let users=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); if(users.find(u=>u.email===user.email||u.phone===user.phone)){err.innerText='Account exists with this email/phone'; err.style.display='block'; return;} users.push(user); localStorage.setItem('fg_users_v37',JSON.stringify(users)); localStorage.setItem('fg_user_v37',JSON.stringify(user)); currentUser=user; try{ if(window.FG_DB&&window.FG_ADD){ window.FG_ADD(window.FG_COL(window.FG_DB,"users"),{name:user.name,email:user.email,phone:user.phone,area:user.area||'',address:user.address||'',idLast4:user.idLast4,paid:false,plan:'none',created:new Date().toISOString()}); } }catch(e){} clearInterval(otpTimerInt); alert('✅ Account Created!\nName: '+user.name); checkAuth(); }
 function resendOTP(){generateOTP(); document.getElementById('otpError').style.display='none';}
 function doLogin(){ const email=document.getElementById('loginEmail').value.trim(); const pass=document.getElementById('loginPass').value; const err=document.getElementById('loginError'); let users=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); let found=users.find(u=>(u.email===email||u.phone===email)&&u.pass===pass); if(!found){err.innerText='Wrong email/phone or password'; err.style.display='block'; return;} localStorage.setItem('fg_user_v37',JSON.stringify(found)); currentUser=found; checkAuth(); }
 function doLogout(){ if(confirm('Log out?')){localStorage.removeItem('fg_user_v37'); currentUser=null; location.reload();} }
@@ -225,69 +225,35 @@ function startHold(e){e.preventDefault(); if(aiIsSOSActive()||isTracking){ alert
 function endHold(){clearInterval(holdTimer);if(holdProgress<100){holdProgress=0;holdBar.style.width='0%'; if(!aiIsSOSActive()) holdText.innerText='Ready — AI will send silently';holdRing.style.display='none';}}
 if(holdBtn){holdBtn.addEventListener('touchstart',startHold);holdBtn.addEventListener('mousedown',startHold);holdBtn.addEventListener('touchend',endHold);holdBtn.addEventListener('mouseup',endHold);holdBtn.addEventListener('mouseleave',endHold);}
 function triggerSOS(source){ if(aiIsSOSActive() || isTracking){ alert('✅ ALREADY SENT! Press I\'M SAFE when safe.'); aiShowSOSGreen(); return; } aiShowSOSGreen(); aiStartTracking(); aiUpdateLocationCard(); aiStartWaitingTimer(); aiSaveSOSState(); const now=new Date().toLocaleTimeString(); document.getElementById('holdResult').style.display='block'; document.getElementById('autoSentBanner').style.display='block'; document.getElementById('sentTime').innerText=`AI Prepared ${now} via ${source}`; if(contacts.length===0){alert('Your Circle is blank! Add contacts first!');} const msg=aiBuildMessage(source); document.getElementById('sosMsg').innerText=msg; log('log4','TRIGGER '+source); autoSend(msg, source); aiStartLiveMoving(); }
+function isAdmin(){ if(!currentUser||!currentUser.email) return false; let e=currentUser.email.toLowerCase().trim(); return e==='madumanemadumane27@gmail.com'||e==='feministguard@gmail.com'; }
+let ADMIN_EMAIL='madumanemadumane27@gmail.com'; let ADMIN_EMAIL2='feministguard@gmail.com';
 let paidPlans = JSON.parse(localStorage.getItem('fg_paidPlans')||'[]');
 function savePaid(p){ if(!paidPlans.includes(p)) paidPlans.push(p); localStorage.setItem('fg_paidPlans', JSON.stringify(paidPlans)); updateLockViews(); }
 function setLastPlan(p){ localStorage.setItem('fg_lastPlan', p); }
-// ===== ADMIN GOD MODE - ONLY FOR YOU =====
-function isAdmin(){ return currentUser && currentUser.email === 'madumanemadumane27@gmail.com'; }
-let ADMIN_EMAIL = 'madumanemadumane27@gmail.com';
-function updateLockViews(){
-  let hasAny = paidPlans.length>0 || isAdmin();
-  let navs = document.querySelectorAll('.bottom-nav .nav-item');
-  navs.forEach((n,i)=>{ let pages=['home','sos','circle','vault','ai','settings']; let page=pages[i]; if(!page) return; if(page==='settings'){ n.style.display='flex'; n.style.opacity='1'; return; } n.style.display='flex'; n.style.opacity = hasAny ? '1' : '0.4'; });
-  if(!hasAny && currentUser){
-    try{ showPageOriginal('settings', document.querySelectorAll('.nav-item')[5]); }catch(e){}
-    let lockMsg=document.getElementById('lockBeforePayMsg');
-    if(!lockMsg){ let div=document.createElement('div'); div.id='lockBeforePayMsg'; div.style.cssText='background:#3a1a1a;border:1.5px solid #ff7a7a;border-radius:14px;padding:14px;text-align:center;margin-bottom:12px;'; div.innerHTML='<b style="color:#ff9a9a;">🔒 APP LOCKED - Pay To Unlock Inside</b><br><small style="font-size:11px;">You are registered, but you cannot see HOME / SOS / CIRCLE / VAULT / AI yet.<br>Pay below to unlock ONLY the cover you paid for.</small><br><small style="font-size:11px;color:#7aff9a;">Emergency still works: <a href="tel:10111" style="color:#f5e6a3;">SAPS 10111</a> • <a href="tel:112" style="color:#f5e6a3;">112</a></small>'; let sp=document.getElementById('page-settings'); if(sp) sp.prepend(div); }
-  } else { let m=document.getElementById('lockBeforePayMsg'); if(m) m.remove(); }
-  let prem=document.getElementById('premiumStatus'); if(prem && currentUser){ prem.innerText = hasAny ? (isAdmin() ? '👑 ADMIN - ALL PREMIUMS OPEN ✅' : 'ACTIVE ✅ - Your Covers: '+paidPlans.join(' + ').toUpperCase()) : 'NOT ACTIVE ❌ - Pay below to unlock your cover'; }
-}
-let _origShowPageForLock = showPage;
-showPage = function(name, el){
-  if(isAdmin()){ _origShowPageForLock(name, el); return; }
-  if(name==='vault' && !vaultUnlocked){ _origShowPageForLock(name, el); vaultOpen(); return; }
-  if(name!=='vault' && vaultUnlocked){ setTimeout(()=>{ vaultUnlocked=false; vaultInFakeMode=false; }, 2000); }
-  if(name!=='settings' && name!=='how' && name!=='admin' && paidPlans.length===0 && currentUser){ alert('🔒 LOCKED - Pay first to see inside.\nYou will unlock ONLY the cover you paid for.'); showPageOriginal('settings', document.querySelectorAll('.nav-item')[5]); return; }
-  _origShowPageForLock(name, el);
-};
-function createFamilyCode(){ if(!paidPlans.includes('family') && !isAdmin()) return alert('🔒 Pay R350 Family first to get code'); let code; do{ code='SOSH-FAM-'+Math.floor(1000+Math.random()*9000); }while(localStorage.getItem('family_'+code)); let me=currentUser||JSON.parse(localStorage.getItem('fg_user_v37')||'{}'); let fam=JSON.parse(localStorage.getItem('family_'+code)||'[]'); if(!fam.find(m=>m.phone===me.phone)) fam.push({name:me.name,phone:me.phone,role:'Creator - Mom'}); localStorage.setItem('family_'+code, JSON.stringify(fam)); localStorage.setItem('myFamilyCode', code); document.getElementById('familyCodeBox').innerText='Your Family Code: '+code+' - Share to 4 women. '+fam.length+'/5 joined'; showFamilyList(code); }
-function joinFamily(){ let code=document.getElementById('joinFamCode').value.trim().toUpperCase(); let name=document.getElementById('joinFamName').value.trim(), phone=document.getElementById('joinFamPhone').value.trim(); if(!code.startsWith('SOSH-FAM-')) return alert('❌ Wrong Code. Ask Mom'); if(!name||!phone) return alert('❌ Fill Name + Phone'); let fam=JSON.parse(localStorage.getItem('family_'+code)||'[]'); if(fam.length>=5) return alert('❌ Family FULL - 5/5. Code CLOSED. Mom must buy NEW Family R350.'); if(fam.find(m=>m.phone===phone)) return alert('❌ This phone already joined'); fam.push({name,phone,role:'Member '+(fam.length+1)}); localStorage.setItem('family_'+code, JSON.stringify(fam)); if(fam.length===5) alert('✅ You are 5/5 - LAST SLOT! Code NOW CLOSED.'); else alert('✅ Welcome! You are '+fam.length+'/5. '+(5-fam.length)+' slots left.'); localStorage.setItem('myFamilyCode', code); savePaid('family'); showFamilyList(code); }
+function updateLockViews(){ let hasAny=paidPlans.length>0||isAdmin(); let navs=document.querySelectorAll('.bottom-nav .nav-item'); navs.forEach((n,i)=>{ let pages=['home','sos','circle','vault','ai','settings']; let pg=pages[i]; if(!pg) return; if(pg==='settings'){ n.style.display='flex'; n.style.opacity='1'; return; } n.style.display='flex'; n.style.opacity=hasAny?'1':'0.4'; }); if(!hasAny&&currentUser){ try{ showPageOriginal('settings',document.querySelectorAll('.nav-item')[5]); }catch(e){} let lm=document.getElementById('lockBeforePayMsg'); if(!lm){ let d=document.createElement('div'); d.id='lockBeforePayMsg'; d.style.cssText='background:#3a1a1a;border:1.5px solid #ff7a7a;border-radius:14px;padding:14px;text-align:center;margin-bottom:12px;'; d.innerHTML='<b style="color:#ff9a9a;">🔒 APP LOCKED - Pay To Unlock Inside</b><br><small style="font-size:11px;">You are registered, but you cannot see HOME / SOS / CIRCLE / VAULT / AI yet.<br>Pay below to unlock ONLY the cover you paid for.</small>'; let sp=document.getElementById('page-settings'); if(sp) sp.prepend(d); } } else { let m=document.getElementById('lockBeforePayMsg'); if(m) m.remove(); } let prem=document.getElementById('premiumStatus'); if(prem&&currentUser){ prem.innerText=hasAny?(isAdmin()?'👑 ADMIN - ALL PREMIUMS OPEN ✅':'ACTIVE ✅ - Your Covers: '+paidPlans.join(' + ').toUpperCase()):'NOT ACTIVE ❌ - Pay below to unlock your cover'; } }
+let _origShowPageForLock=showPage; showPage=function(n,el){ if(isAdmin()){ _origShowPageForLock(n,el); return; } if(n==='vault'&&!vaultUnlocked){ _origShowPageForLock(n,el); vaultOpen(); return; } if(n!=='vault'&&vaultUnlocked){ setTimeout(()=>{ vaultUnlocked=false; vaultInFakeMode=false; },2000); } if(n!=='settings'&&n!=='how'&&n!=='admin'&&paidPlans.length===0&&currentUser){ alert('🔒 LOCKED - Pay first to see inside.'); showPageOriginal('settings',document.querySelectorAll('.nav-item')[5]); return; } _origShowPageForLock(n,el); };
+function createFamilyCode(){ if(!paidPlans.includes('family')&&!isAdmin()) return alert('🔒 Pay R350 Family first to get code'); let code; do{ code='SOSH-FAM-'+Math.floor(1000+Math.random()*9000); }while(localStorage.getItem('family_'+code)); let me=currentUser||JSON.parse(localStorage.getItem('fg_user_v37')||'{}'); let fam=JSON.parse(localStorage.getItem('family_'+code)||'[]'); if(!fam.find(m=>m.phone===me.phone)) fam.push({name:me.name,phone:me.phone,role:'Creator - Mom'}); localStorage.setItem('family_'+code,JSON.stringify(fam)); localStorage.setItem('myFamilyCode',code); document.getElementById('familyCodeBox').innerText='Your Family Code: '+code+' - Share to 4 women. '+fam.length+'/5 joined'; showFamilyList(code); }
+function joinFamily(){ let code=document.getElementById('joinFamCode').value.trim().toUpperCase(); let name=document.getElementById('joinFamName').value.trim(), phone=document.getElementById('joinFamPhone').value.trim(); if(!code.startsWith('SOSH-FAM-')) return alert('❌ Wrong Code. Ask Mom'); if(!name||!phone) return alert('❌ Fill Name + Phone'); let fam=JSON.parse(localStorage.getItem('family_'+code)||'[]'); if(fam.length>=5) return alert('❌ Family FULL - 5/5. Code CLOSED. Mom must buy NEW Family R350.'); if(fam.find(m=>m.phone===phone)) return alert('❌ This phone already joined'); fam.push({name,phone,role:'Member '+(fam.length+1)}); localStorage.setItem('family_'+code,JSON.stringify(fam)); if(fam.length===5) alert('✅ You are 5/5 - LAST SLOT! Code NOW CLOSED.'); else alert('✅ Welcome! You are '+fam.length+'/5. '+(5-fam.length)+' slots left.'); localStorage.setItem('myFamilyCode',code); savePaid('family'); showFamilyList(code); }
 function showFamilyList(code){ let fam=JSON.parse(localStorage.getItem('family_'+code)||'[]'); let h='<b>👨‍👩‍👧 Family '+fam.length+'/5</b><br>'; fam.forEach((m,i)=>h+=`<small>${i+1}. ${m.name} - ${m.phone} - ${m.role}</small><br>`); if(fam.length>=5) h+='<small style="color:#ff7a7a;font-weight:800;">🔒 CODE CLOSED - FULL</small>'; let b=document.getElementById('familyListBox'); if(b) b.innerHTML=h; }
-function createBusinessCode(){ if(!paidPlans.includes('business') && !isAdmin()) return alert('🔒 Pay R500 Business first to get code'); let code; do{ code='SOSH-BIZ-'+Math.floor(1000+Math.random()*9000); }while(localStorage.getItem('biz_'+code)); let me=currentUser||JSON.parse(localStorage.getItem('fg_user_v37')||'{}'); let biz=JSON.parse(localStorage.getItem('biz_'+code)||'[]'); if(!biz.find(m=>m.phone===me.phone)) biz.push({name:me.name,phone:me.phone,role:'Boss'}); localStorage.setItem('biz_'+code, JSON.stringify(biz)); localStorage.setItem('myBusinessCode', code); document.getElementById('bizCodeBox').innerText='Your Business Code: '+code+' - Share to 9 staff. '+biz.length+'/10 joined'; showBizList(code); }
-function joinBusiness(){ let code=document.getElementById('joinBizCode').value.trim().toUpperCase(); let name=document.getElementById('joinBizName').value.trim(), phone=document.getElementById('joinBizPhone').value.trim(), shop=document.getElementById('joinBizShop').value.trim(); if(!code.startsWith('SOSH-BIZ-')) return alert('❌ Wrong Code. Ask Boss'); if(!name||!phone||!shop) return alert('❌ Fill Name + Phone + Shop'); let biz=JSON.parse(localStorage.getItem('biz_'+code)||'[]'); if(biz.length>=10) return alert('❌ Business FULL - 10/10. Code CLOSED. Boss must buy NEW Business R500.'); if(biz.find(m=>m.phone===phone)) return alert('❌ This phone already joined'); biz.push({name,phone,shop,role:'Staff '+(biz.length+1)}); localStorage.setItem('biz_'+code, JSON.stringify(biz)); if(biz.length===10) alert('✅ You are 10/10 - LAST SLOT! Code NOW CLOSED.'); else alert('✅ Welcome! You are '+biz.length+'/10. '+(10-biz.length)+' slots left.'); localStorage.setItem('myBusinessCode', code); savePaid('business'); showBizList(code); }
+function createBusinessCode(){ if(!paidPlans.includes('business')&&!isAdmin()) return alert('🔒 Pay R500 Business first to get code'); let code; do{ code='SOSH-BIZ-'+Math.floor(1000+Math.random()*9000); }while(localStorage.getItem('biz_'+code)); let me=currentUser||JSON.parse(localStorage.getItem('fg_user_v37')||'{}'); let biz=JSON.parse(localStorage.getItem('biz_'+code)||'[]'); if(!biz.find(m=>m.phone===me.phone)) biz.push({name:me.name,phone:me.phone,role:'Boss'}); localStorage.setItem('biz_'+code,JSON.stringify(biz)); localStorage.setItem('myBusinessCode',code); document.getElementById('bizCodeBox').innerText='Your Business Code: '+code+' - Share to 9 staff. '+biz.length+'/10 joined'; showBizList(code); }
+function joinBusiness(){ let code=document.getElementById('joinBizCode').value.trim().toUpperCase(); let name=document.getElementById('joinBizName').value.trim(), phone=document.getElementById('joinBizPhone').value.trim(), shop=document.getElementById('joinBizShop').value.trim(); if(!code.startsWith('SOSH-BIZ-')) return alert('❌ Wrong Code. Ask Boss'); if(!name||!phone||!shop) return alert('❌ Fill Name + Phone + Shop'); let biz=JSON.parse(localStorage.getItem('biz_'+code)||'[]'); if(biz.length>=10) return alert('❌ Business FULL - 10/10. Code CLOSED. Boss must buy NEW Business R500.'); if(biz.find(m=>m.phone===phone)) return alert('❌ This phone already joined'); biz.push({name,phone,shop,role:'Staff '+(biz.length+1)}); localStorage.setItem('biz_'+code,JSON.stringify(biz)); if(biz.length===10) alert('✅ You are 10/10 - LAST SLOT! Code NOW CLOSED.'); else alert('✅ Welcome! You are '+biz.length+'/10. '+(10-biz.length)+' slots left.'); localStorage.setItem('myBusinessCode',code); savePaid('business'); showBizList(code); }
 function showBizList(code){ let biz=JSON.parse(localStorage.getItem('biz_'+code)||'[]'); let h='<b>🏪 Staff '+biz.length+'/10</b><br>'; biz.forEach((m,i)=>h+=`<small>${i+1}. ${m.name} - ${m.phone} - ${m.role}</small><br>`); if(biz.length>=10) h+='<small style="color:#ff7a7a;font-weight:800;">🔒 CODE CLOSED - FULL</small>'; let b=document.getElementById('bizListBox'); if(b) b.innerHTML=h; }
 function businessPanic(){ alert('🚨 ROBBERY PANIC SENT! Boss + Guard + Circle get Shop Address + Live Location.'); }
-function payReal(){ const merchant_id="37833541"; const merchant_key="vvzu6mvd6bfvg"; const payfastUrl=`https://www.payfast.co.za/eng/process?merchant_id=${merchant_id}&merchant_key=${merchant_key}&amount=50.00&item_name=${encodeURIComponent('Feminist-Guard Premium')}&return_url=${encodeURIComponent(location.href.split('?')[0]+"?paid=true")}&cancel_url=${encodeURIComponent(location.href.split('?')[0]+"?cancel=true")}&email_confirmation=1&m_payment_id=FG-${Date.now()}`; window.open(payfastUrl,'_blank'); }
-function payPlan(amount, itemName){ const merchant_id="37833541"; const merchant_key="vvzu6mvd6bfvg"; const payfastUrl=`https://www.payfast.co.za/eng/process?merchant_id=${merchant_id}&merchant_key=${merchant_key}&amount=${Number(amount).toFixed(2)}&item_name=${encodeURIComponent(itemName)}&return_url=${encodeURIComponent(location.href.split('?')[0]+"?paid=true")}&cancel_url=${encodeURIComponent(location.href.split('?')[0]+"?cancel=true")}&email_confirmation=1&m_payment_id=FG-${Date.now()}`; window.open(payfastUrl,'_blank'); }
-function payGuard(){ var n = parseInt(document.getElementById('guardCount').value||'1'); if(!n || n<1) n=1; var total = n*300; payPlan(total, 'Feminist-Guard Book A Guard x'+n+' - R'+total); }
-if(location.search.includes('paid=true')){ activateSub(); alert('🎉 Payment Success — Premium Active for 31 DAYS!'); }
-function setupShakeFixed(){ if(window.DeviceMotionEvent){ if(typeof DeviceMotionEvent.requestPermission==='function'){ document.addEventListener('click', function req(){ DeviceMotionEvent.requestPermission().then(r=>{ if(r==='granted') log('log3','Motion Allowed ✅'); }).catch(()=>{}); document.removeEventListener('click', req); }, {once:true}); } window.addEventListener('devicemotion', e=>{ if(!e.accelerationIncludingGravity) return; let x=e.accelerationIncludingGravity.x, y=e.accelerationIncludingGravity.y, z=e.accelerationIncludingGravity.z; let delta=Math.abs(x-lastX)+Math.abs(y-lastY)+Math.abs(z-lastZ); if(delta>12){ let now=Date.now(); if(now-lastShake>600){shakeCount++; lastShake=now; document.getElementById('shakeStatus').innerText=`Shake ${shakeCount}/3`; if(shakeCount>=3){triggerShake();}} } lastX=x; lastY=y; lastZ=z; }, {passive:false}); } }
-function aiRestoreSOSOnLoad(){ let saved = localStorage.getItem('fg_sos_active'); if(saved){ let data = JSON.parse(saved); if(Date.now() - data.start < 2*60*60*1000){ sosStartTime = data.start; isTracking = true; aiShowSOSGreen(); aiStartWaitingTimer(); document.getElementById('sosMsg').innerText='✅ SOS STILL ACTIVE — Restored.'; document.getElementById('sentTime').innerText='Restored — SOS still GREEN since '+new Date(sosStartTime).toLocaleTimeString(); document.getElementById('holdResult').style.display='block'; document.getElementById('autoSentBanner').style.display='block'; aiStartLiveMoving(); log('log4','✅ RESTORED SOS GREEN'); } else { localStorage.removeItem('fg_sos_active'); } } }
-setupShakeFixed();
-renderContacts(); vaultRender(); vaultUpdatePinStatus(); updateRealVisionUI(); checkAuth(); aiRestoreSOSOnLoad();
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
-function getSubInfo(){ var start = parseInt(localStorage.getItem('fg_sub_start')||'0'); var end = parseInt(localStorage.getItem('fg_sub_end')||'0'); var now = Date.now(); if(!start || !end) return {active:false, daysLeft:0}; var daysLeft = Math.ceil((end - now) / (1000*60*60*24)); if(now > end) return {active:false, daysLeft:0, expired:true}; return {active:true, daysLeft:daysLeft, end:end}; }
-function activateSub(){ var now = Date.now(); localStorage.setItem('fg_premium','active'); localStorage.setItem('fg_sub_start', now); localStorage.setItem('fg_sub_end', now + (31*24*60*60*1000)); let lastPlan = localStorage.getItem('fg_lastPlan')||'personal'; savePaid(lastPlan); checkLock(); }
-function activateWithCode(){ var c = document.getElementById('activateCode').value.trim(); if(c === 'GUARD-31'){ activateSub(); alert('✅ Activated! 31 days started now.'); } else { alert('❌ Wrong code. Ask owner for code after payment.'); } }
-function checkLock(){
-  if(isAdmin()){
-    let overlay=document.getElementById('lockOverlay'); if(overlay) overlay.style.display='none';
-    let prem=document.getElementById('premiumStatus'); if(prem) prem.innerText='👑 ADMIN - ALL PREMIUMS OPEN ✅ - Personal + Family + Business + Guard';
-    ['personal','family','business','guard','home'].forEach(p=>{ if(!paidPlans.includes(p)) paidPlans.push(p); });
-    localStorage.setItem('fg_paidPlans', JSON.stringify(paidPlans));
-    updateLockViews();
-    return;
-  }
-  var info = getSubInfo(); var overlay = document.getElementById('lockOverlay'); var daysEl = document.getElementById('lockDays'); var textEl = document.getElementById('lockText'); var premEl = document.getElementById('premiumStatus'); if(premEl){ if(info.active) premEl.innerText = 'Premium Active ✅ — '+info.daysLeft+' days left — Ends '+new Date(info.end).toLocaleDateString() + ' — Covers: ' + paidPlans.join(' + ').toUpperCase(); else if(info.expired) premEl.innerText = 'EXPIRED ❌ — Please pay again for 31 days'; else premEl.innerText = 'NOT ACTIVE ❌ — Please pay to activate'; } if(!overlay) return; if(!currentUser){ overlay.style.display='none'; return; } if(info.active){ overlay.style.display='none'; if(daysEl) daysEl.innerText = 'Status: ACTIVE ✅ — '+info.daysLeft+' days left'; } else { let isOnPay = document.getElementById('page-settings') && document.getElementById('page-settings').classList.contains('active'); if(isOnPay){ overlay.style.display='none'; } else { overlay.style.display='flex'; } if(info.expired){ if(textEl) textEl.innerHTML='Your 31 days ENDED.<br>Please pay again to reactivate.'; } } updateLockViews(); }
-var _oldCheckAuth = checkAuth; checkAuth = function(){ _oldCheckAuth(); setTimeout(checkLock, 300); }; setTimeout(checkLock, 500);
-// NO 5-second drag - Let person think, check only when she taps or pays
-// ===== ADMIN HELP TOOLS =====
-function checkAdmin(){ let btn=document.getElementById('adminBtn'); if(btn && currentUser && currentUser.email===ADMIN_EMAIL) btn.style.display='block'; }
-function openAdmin(){ if(!currentUser || currentUser.email!==ADMIN_EMAIL) return alert('❌ Admin only'); let users=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); let pays=JSON.parse(localStorage.getItem('fg_payments')||'[]'); let paidEmails = [...new Set(pays.map(p=>p.email))]; document.getElementById('adminTotalUsers').innerText=users.length; document.getElementById('adminPaidCount').innerText=paidEmails.length; document.getElementById('adminNotPaid').innerText=users.length - paidEmails.length; document.getElementById('adminCovers').innerText=pays.map(p=>p.plan).join(', ')||'None yet'; let html=''; users.forEach((u,i)=>{ let paid = paidEmails.includes(u.email) ? '✅ PAID' : '❌ NOT PAID'; let color = paidEmails.includes(u.email) ? '#7aff9a' : '#ff7a7a'; html+=`<div style="border:1px solid #3a3a5a;border-radius:10px;padding:8px;margin:6px 0;">${i+1}. <b>${u.name}</b> - ${u.phone}<br><small>${u.email} - ${u.area||''} ${u.address||''} - ID ****${u.idLast4}</small><br><b style="color:${color};">${paid}</b></div>`; }); document.getElementById('adminUserList').innerHTML=html||'No users yet'; let ph=''; pays.forEach((p,i)=>{ ph+=`<div>${i+1}. ${p.name} - ${p.plan} - ${p.date}</div>`; }); document.getElementById('adminPayList').innerHTML=ph||'No payments yet'; showPageOriginal('admin', document.querySelectorAll('.nav-item')[5]); }
-let _oldActivateSub2 = activateSub;
-activateSub = function(){ _oldActivateSub2(); if(currentUser){ let pays=JSON.parse(localStorage.getItem('fg_payments')||'[]'); pays.push({name:currentUser.name,email:currentUser.email,phone:currentUser.phone,plan:localStorage.getItem('fg_lastPlan')||'personal',date:new Date().toLocaleString()}); localStorage.setItem('fg_payments',JSON.stringify(pays)); } checkAdmin(); };
-let _oldLoadUI = loadUserUI;
-loadUserUI = function(){ _oldLoadUI(); checkAdmin(); };
+function payReal(){ let mid="37833541", mk="vvzu6mvd6bfvg"; window.open(`https://www.payfast.co.za/eng/process?merchant_id=${mid}&merchant_key=${mk}&amount=50.00&item_name=${encodeURIComponent('Feminist-Guard Premium')}&return_url=${encodeURIComponent(location.href.split('?')[0]+"?paid=true")}&cancel_url=${encodeURIComponent(location.href.split('?')[0]+"?cancel=true")}&email_confirmation=1&m_payment_id=FG-${Date.now()}`,'_blank'); }
+function payPlan(a,n){ let mid="37833541", mk="vvzu6mvd6bfvg"; window.open(`https://www.payfast.co.za/eng/process?merchant_id=${mid}&merchant_key=${mk}&amount=${Number(a).toFixed(2)}&item_name=${encodeURIComponent(n)}&return_url=${encodeURIComponent(location.href.split('?')[0]+"?paid=true")}&cancel_url=${encodeURIComponent(location.href.split('?')[0]+"?cancel=true")}&email_confirmation=1&m_payment_id=FG-${Date.now()}`,'_blank'); }
+function payGuard(){ let n=parseInt(document.getElementById('guardCount').value||'1'); if(!n||n<1) n=1; payPlan(n*300,'Feminist-Guard Book A Guard x'+n+' - R'+(n*300)); }
+function getSubInfo(){ let st=parseInt(localStorage.getItem('fg_sub_start')||'0'), en=parseInt(localStorage.getItem('fg_sub_end')||'0'), now=Date.now(); if(!st||!en) return {active:false,daysLeft:0}; let dl=Math.ceil((en-now)/(1000*60*60*24)); if(now>en) return {active:false,daysLeft:0,expired:true}; return {active:true,daysLeft:dl,end:en}; }
+function activateSub(){ let now=Date.now(); localStorage.setItem('fg_premium','active'); localStorage.setItem('fg_sub_start',now); localStorage.setItem('fg_sub_end',now+(31*24*60*60*1000)); let lp=localStorage.getItem('fg_lastPlan')||'personal'; savePaid(lp); checkLock(); if(currentUser){ let pays=JSON.parse(localStorage.getItem('fg_payments')||'[]'); pays.push({name:currentUser.name,email:currentUser.email,phone:currentUser.phone,plan:lp,date:new Date().toLocaleString()}); localStorage.setItem('fg_payments',JSON.stringify(pays)); try{ if(window.FG_DB){ window.FG_ADD(window.FG_COL(window.FG_DB,"payments"),{name:currentUser.name,email:currentUser.email,phone:currentUser.phone,plan:lp,date:new Date().toLocaleString()}); } }catch(e){} } }
+function activateWithCode(){ let c=document.getElementById('activateCode').value.trim(); if(c==='GUARD-31'){ activateSub(); alert('✅ Activated! 31 days started now.'); } else alert('❌ Wrong code. Ask owner for code after payment.'); }
+function checkLock(){ if(isAdmin()){ let o=document.getElementById('lockOverlay'); if(o) o.style.display='none'; let p=document.getElementById('premiumStatus'); if(p) p.innerText='👑 ADMIN - ALL PREMIUMS OPEN ✅'; ['personal','family','business','guard','home'].forEach(x=>{ if(!paidPlans.includes(x)) paidPlans.push(x); }); localStorage.setItem('fg_paidPlans',JSON.stringify(paidPlans)); updateLockViews(); return; } let info=getSubInfo(), o=document.getElementById('lockOverlay'), d=document.getElementById('lockDays'), t=document.getElementById('lockText'), pr=document.getElementById('premiumStatus'); if(pr){ if(info.active) pr.innerText='Premium Active ✅ — '+info.daysLeft+' days left — Ends '+new Date(info.end).toLocaleDateString()+' — Covers: '+paidPlans.join(' + ').toUpperCase(); else if(info.expired) pr.innerText='EXPIRED ❌ — Please pay again for 31 days'; else pr.innerText='NOT ACTIVE ❌ — Please pay to activate'; } if(!o) return; if(!currentUser){ o.style.display='none'; return; } if(info.active){ o.style.display='none'; if(d) d.innerText='Status: ACTIVE ✅ — '+info.daysLeft+' days left'; } else { let onPay=document.getElementById('page-settings')&&document.getElementById('page-settings').classList.contains('active'); if(onPay) o.style.display='none'; else o.style.display='flex'; if(info.expired&&t) t.innerHTML='Your 31 days ENDED.<br>Please pay again to reactivate.'; } updateLockViews(); }
+function checkAdmin(){ let b=document.getElementById('adminBtn'); if(b&&isAdmin()) b.style.display='block'; }
+async function openAdmin(){ if(!isAdmin()) return alert('❌ Admin only'); let users=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); let pays=JSON.parse(localStorage.getItem('fg_payments')||'[]'); try{ if(window.FG_DB){ document.getElementById('adminUserList').innerHTML='⏳ Loading ALL users from Cloud...'; let snap=await window.FG_GET(window.FG_COL(window.FG_DB,"users")); let cu=[]; snap.forEach(d=>{ cu.push(d.data()); }); if(cu.length>0) users=cu; let snap2=await window.FG_GET(window.FG_COL(window.FG_DB,"payments")); let cp=[]; snap2.forEach(d=>{ cp.push(d.data()); }); if(cp.length>0) pays=cp; } }catch(e){} let pe=[...new Set(pays.map(p=>p.email))]; users.forEach(u=>{ if(u.paid) pe.push(u.email); }); pe=[...new Set(pe)]; document.getElementById('adminTotalUsers').innerText=users.length; document.getElementById('adminPaidCount').innerText=pe.length; document.getElementById('adminNotPaid').innerText=users.length-pe.length; document.getElementById('adminCovers').innerText=pays.map(p=>p.plan).join(', ')||'None yet'; let h=''; users.forEach((u,i)=>{ let paid=pe.includes(u.email)?'✅ PAID':'❌ NOT PAID'; let col=pe.includes(u.email)?'#7aff9a':'#ff7a7a'; h+=`<div style="border:1px solid #3a3a5a;border-radius:10px;padding:8px;margin:6px 0;">${i+1}. <b>${u.name}</b> - ${u.phone}<br><small>${u.email} - ${u.area||''} ${u.address||''} - ID ****${u.idLast4}</small><br><b style="color:${col};">${paid}</b></div>`; }); document.getElementById('adminUserList').innerHTML=h||'No users yet'; let ph=''; pays.forEach((p,i)=>{ ph+=`<div>${i+1}. ${p.name} - ${p.plan} - ${p.date}</div>`; }); document.getElementById('adminPayList').innerHTML=ph||'No payments yet'; showPageOriginal('admin',document.querySelectorAll('.nav-item')[5]); }
+function setupShakeFixed(){ if(window.DeviceMotionEvent){ if(typeof DeviceMotionEvent.requestPermission==='function'){ document.addEventListener('click',function req(){ DeviceMotionEvent.requestPermission().then(r=>{ if(r==='granted') log('log3','Motion Allowed ✅'); }).catch(()=>{}); document.removeEventListener('click',req); },{once:true}); } window.addEventListener('devicemotion',e=>{ if(!e.accelerationIncludingGravity) return; let x=e.accelerationIncludingGravity.x, y=e.accelerationIncludingGravity.y, z=e.accelerationIncludingGravity.z; let d=Math.abs(x-lastX)+Math.abs(y-lastY)+Math.abs(z-lastZ); if(d>12){ let now=Date.now(); if(now-lastShake>600){ shakeCount++; lastShake=now; document.getElementById('shakeStatus').innerText=`Shake ${shakeCount}/3`; if(shakeCount>=3) triggerShake(); } } lastX=x; lastY=y; lastZ=z; },{passive:false}); } }
+function aiRestoreSOSOnLoad(){ let s=localStorage.getItem('fg_sos_active'); if(s){ let d=JSON.parse(s); if(Date.now()-d.start<2*60*60*1000){ sosStartTime=d.start; isTracking=true; aiShowSOSGreen(); aiStartWaitingTimer(); document.getElementById('sosMsg').innerText='✅ SOS STILL ACTIVE — Restored.'; document.getElementById('sentTime').innerText='Restored — SOS still GREEN since '+new Date(sosStartTime).toLocaleTimeString(); document.getElementById('holdResult').style.display='block'; document.getElementById('autoSentBanner').style.display='block'; aiStartLiveMoving(); log('log4','✅ RESTORED SOS GREEN'); } else localStorage.removeItem('fg_sos_active'); } }
+setupShakeFixed(); renderContacts(); vaultRender(); vaultUpdatePinStatus(); updateRealVisionUI(); checkAuth(); aiRestoreSOSOnLoad(); if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+if(location.search.includes('paid=true')){ setTimeout(()=>{ activateSub(); alert('🎉 Payment Success — Premium Active for 31 DAYS!'); },500); }
+let _oldCheckAuth2=checkAuth; checkAuth=function(){ _oldCheckAuth2(); setTimeout(()=>{ checkLock(); checkAdmin(); },300); }; setTimeout(()=>{ checkLock(); checkAdmin(); },500);
+let _oldLoadUI=loadUserUI; loadUserUI=function(){ _oldLoadUI(); checkAdmin(); };
 function adminFindUser(){ let phone=document.getElementById('adminHelpPhone').value.trim(); let users=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); let u=users.find(x=>x.phone===phone); if(!u){ alert('❌ No user with '+phone); return null; } return u; }
 function adminUnlockUser(){ let u=adminFindUser(); if(!u) return; let pays=JSON.parse(localStorage.getItem('fg_payments')||'[]'); pays.push({name:u.name,email:u.email,phone:u.phone,plan:'ADMIN-UNLOCK-ALL',date:new Date().toLocaleString()+' - Unlocked by Admin'}); localStorage.setItem('fg_payments',JSON.stringify(pays)); document.getElementById('adminHelpResult').innerHTML=`✅ <b>${u.name}</b> UNLOCKED!<br>Tell her: Close app, open again. She will see HOME / SOS / VAULT now.<br>Phone: ${u.phone}<br>Unlocked for 31 days.`; alert('✅ '+u.name+' UNLOCKED! Tell her to close and reopen app.'); openAdmin(); }
 function adminResetUserPass(){ let u=adminFindUser(); if(!u) return; let users=JSON.parse(localStorage.getItem('fg_users_v37')||'[]'); let idx=users.findIndex(x=>x.phone===u.phone); users[idx].pass='123456'; localStorage.setItem('fg_users_v37',JSON.stringify(users)); document.getElementById('adminHelpResult').innerHTML=`✅ <b>${u.name}</b> password reset to <b>123456</b><br>Tell her: Log In with 123456, then change it.`; alert('✅ Password reset to 123456 for '+u.name); }
@@ -295,8 +261,9 @@ function adminViewUser(){ let u=adminFindUser(); if(!u) return; let pays=JSON.pa
 </script>
 <div id="legalModal" style="display:none;position:fixed;inset:0;background:#0a0a1f;z-index:99999;overflow-y:auto;padding:20px;box-sizing:border-box;color:#f5e6a3;font-family:Inter,sans-serif;">
   <button onclick="closeLegal()" style="background:#2a2a4a;border:1.5px solid #d4c27a;color:#f5e6a3;padding:12px 18px;border-radius:12px;font-weight:800;">← Back</button>
-  <h2 style="  <h2 style="font-family:'Playfair Display',serif;text-align:center;">FEMINIST-GUARD<br><small style="font-size:12px;">LEGAL • POPIA • TERMS</small></h2>
-  <p style="font-size:12px;text-align:center;opacity:.8;">Feminist Guard Protection Services<br>Company Reg: 2026/768091/07 | IO Reg: 2026-072011<br>CEO: Nhlanhla Maranela<br>Email: feministguard@gmail.com | Phone: 067 273 9660<br>Soshanguve, Gauteng, South Africa</p>
+  <h2 style="font-family:'Playfair Display',serif;text-align:center;">FEMINIST-GUARD<br><small style="font-size:12px;">LEGAL • POPIA • TERMS</small></h2>
+  <p style="font-size:12px;text-align:center;opacity:.8;">Feminist Guard Protection Services<br>Company Reg```html
+: 2026/768091/07 | IO Reg: 2026-072011<br>CEO: Nhlanhla Maranela<br>Email: feministguard@gmail.com | Phone: 067 273 9660<br>Soshanguve, Gauteng, South Africa</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0;">
     <button onclick="showLegalTab('popia')" style="background:#2a2a4a;border:1px solid #d4c27a;color:#f5e6a3;padding:10px;border-radius:10px;font-weight:700;">POPIA</button>
     <button onclick="showLegalTab('terms')" style="background:#2a2a4a;border:1px solid #d4c27a;color:#f5e6a3;padding:10px;border-radius:10px;font-weight:700;">TERMS</button>
@@ -354,6 +321,7 @@ function requestDeleteData(){
 </script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, query, where, updateDoc, doc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
   const firebaseConfig = {
     apiKey: "AIzaSyBbYaVj44F0Kb9Hnx5hMpQIlXXi8e92qJ0",
     authDomain: "feminist-guard.firebaseapp.com",
@@ -363,6 +331,172 @@ function requestDeleteData(){
     appId: "1:1039266069772:web:ae4f7f737f3699cc911d29"
   };
   const app = initializeApp(firebaseConfig);
-  console.log("Firebase connected:", app.name);
+  const db = getFirestore(app);
+  window.FG_DB = db; window.FG_COL = collection; window.FG_ADD = addDoc; window.FG_GET = getDocs; window.FG_QUERY = query; window.FG_WHERE = where; window.FG_UPDATE = updateDoc; window.FG_DOC = doc;
+  console.log("Firebase connected + Cloud ADMIN Ready");
 </script>
+  <script>
+try{
+  let us=JSON.parse(localStorage.getItem('fg_users_v37')||'[]');
+  if(!us.find(u=>u.email==='madumanemadumane27@gmail.com')){
+    us.push({name:'Nhlanhla Maranela',email:'madumanemadumane27@gmail.com',phone:'0672739660',idLast4:'0000',pass:'123456',area:'Soshanguve - Block L',address:'Soshanguve',created:Date.now()});
+    localStorage.setItem('fg_users_v37',JSON.stringify(us));
+  }
+  if(!us.find(u=>u.email==='feministguard@gmail.com')){
+    let us2=JSON.parse(localStorage.getItem('fg_users_v37')||'[]');
+    us2.push({name:'Nhlanhla Maranela',email:'feministguard@gmail.com',phone:'0672739660',idLast4:'0000',pass:'123456',area:'Soshanguve - Block L',address:'Soshanguve',created:Date.now()});
+    localStorage.setItem('fg_users_v37',JSON.stringify(us2));
+  }
+}catch(e){}
+  </script>
+  <!-- ===== FEMINIST-GUARD ALL FIXES IN ONE - DO NOT REMOVE DESIGN ===== -->
+<script>
+(function(){
+function isAdminEmail(em){ em=(em||'').toLowerCase(); return em==='madumanemadumane27@gmail.com'||em==='feministguard@gmail.com'; }
+function getUser(){ try{ return JSON.parse(localStorage.getItem('fg_user_v37')||'null'); }catch(e){ return null; } }
+function hasPaid(u){
+  if(!u) return false;
+  try{
+    let pays=JSON.parse(localStorage.getItem('fg_payments')||'[]');
+    if(pays.some(p=>(p.email||'').toLowerCase()===(u.email||'').toLowerCase())) return true;
+  }catch(e){}
+  try{
+    let pp=JSON.parse(localStorage.getItem('fg_paidPlans')||'[]');
+    if(pp.length>0 && isAdminEmail(u.email)) return true;
+  }catch(e){}
+  return false;
+}
+
+// 1. FIX LOGOUT LEAK - Admin unlock must NOT leak to next person
+window.doLogout=function(){ if(confirm('Log out?')){ localStorage.removeItem('fg_user_v37'); localStorage.removeItem('fg_paidPlans'); localStorage.removeItem('fg_premium'); localStorage.removeItem('fg_sub_start'); localStorage.removeItem('fg_sub_end'); currentUser=null; location.reload(); } };
+
+// 2. CLEAN LEAK ON LOAD - If non-admin has no payment, clear fake unlock
+try{
+  let u=getUser();
+  if(u && !isAdminEmail(u.email) && !hasPaid(u)){
+    let pays=JSON.parse(localStorage.getItem('fg_payments')||'[]');
+    if(!pays.some(p=>(p.email||'').toLowerCase()===(u.email||'').toLowerCase())){
+      localStorage.removeItem('fg_paidPlans'); localStorage.removeItem('fg_premium');
+    }
+  }
+}catch(e){}
+
+// 3. AUTO-ADD GUARD TO EVERY CIRCLE - Admin always gets SOS
+try{
+  let cc=JSON.parse(localStorage.getItem('fg_contacts_v362')||'[]');
+  let hasGuard=cc.some(c=>(c.number||'').replace(/\D/g,'').endsWith('672739660'));
+  if(!hasGuard){ cc.push({name:'Guard - Admin (Feminist-Guard)', number:'0672739660'}); localStorage.setItem('fg_contacts_v362', JSON.stringify(cc)); }
+  if(typeof contacts!=='undefined'){ contacts=cc; }
+}catch(e){}
+
+// 4. LOCK SOS FOR R50 PREMIUM ONLY - Non-payer cannot SOS
+function sosLocked(){
+  let u=getUser();
+  if(!u) return true;
+  if(isAdminEmail(u.email)) return false;
+  let pp=[]; try{ pp=JSON.parse(localStorage.getItem('fg_paidPlans')||'[]'); }catch(e){}
+  let pays=[]; try{ pays=JSON.parse(localStorage.getItem('fg_payments')||'[]'); }catch(e){}
+  let paid=pays.some(p=>(p.email||'').toLowerCase()===(u.email||'').toLowerCase());
+  return !(pp.length>0 || paid);
+}
+// 4b. PREVIEW - Hide NOT ACTIVE wall, show HOME for viewing only
+setTimeout(function(){
+  let check = setInterval(function(){
+    let all = document.body.innerText || '';
+    if(all.includes('NOT ACTIVE')){
+      document.querySelectorAll('div').forEach(function(d){
+        if(d.innerText && d.innerText.includes('NOT ACTIVE') && d.innerText.includes('PAY R50')){
+          d.style.display = 'none';
+        }
+      });
+      try{ if(typeof showPage === 'function') showPage('home'); }catch(e){}
+      clearInterval(check);
+    }
+  }, 500);
+  setTimeout(function(){ clearInterval(check); }, 5000);
+}, 1000);
+  alert('🔒 LOCKED - SOS is for R50 Premium only. Pay R50 first to unlock SOS.');
+  try{ showPageOriginal('settings', document.querySelectorAll('.nav-item')[5]); }catch(e){}
+}
+
+// 5. WRAP triggerSOS - Check lock + Write SILENT SOS to Cloud
+let tries=0;
+let wrapTimer=setInterval(function(){
+  tries++;
+  if(typeof triggerSOS==='function' && !triggerSOS._fgWrapped){
+    let _orig=triggerSOS;
+    let wrapped=function(source){
+      if(sosLocked()){ lockMsg(); return; }
+      _orig(source);
+      // SILENT CLOUD WRITE - Admin sees it, girl does not see Admin
+      try{
+        let u=getUser()||{};
+        if(window.FG_DB && window.FG_ADD && window.FG_COL){
+          window.FG_ADD(window.FG_COL(window.FG_DB,"sos_alerts"),{
+            name:u.name||'Unknown', phone:u.phone||'', email:u.email||'', area:u.area||'', address:u.address||'', idLast4:u.idLast4||'',
+            lat:(typeof gps!=='undefined'?gps.lat:0), lng:(typeof gps!=='undefined'?gps.lng:0),
+            link:'https://maps.google.com/?q='+(typeof gps!=='undefined'?gps.lat:0)+','+(typeof gps!=='undefined'?gps.lng:0),
+            source:source||'SOS', battery:(typeof batteryLevel!=='undefined'?batteryLevel:0),
+            time:new Date().toISOString(), timeText:new Date().toLocaleString(), status:'ACTIVE - NEED HELP'
+          });
+        }
+      }catch(e){}
+    };
+    wrapped._fgWrapped=true;
+    triggerSOS=wrapped;
+  }
+  if(typeof aiMarkSafe==='function' && !aiMarkSafe._fgWrapped){
+    let _origSafe=aiMarkSafe;
+    let wrappedSafe=function(){
+      try{
+        let u=getUser()||{};
+        if(window.FG_DB && window.FG_ADD && window.FG_COL){
+          window.FG_ADD(window.FG_COL(window.FG_DB,"sos_alerts"),{ name:u.name||'Unknown', phone:u.phone||'', status:'SAFE - STOPPED', time:new Date().toISOString(), timeText:new Date().toLocaleString(), lat:(typeof gps!=='undefined'?gps.lat:0), lng:(typeof gps!=='undefined'?gps.lng:0), link:'https://maps.google.com/?q='+(typeof gps!=='undefined'?gps.lat:0)+','+(typeof gps!=='undefined'?gps.lng:0) });
+        }
+      }catch(e){}
+      _origSafe();
+    };
+    wrappedSafe._fgWrapped=true;
+    aiMarkSafe=wrappedSafe;
+  }
+  if(tries>50) clearInterval(wrapTimer);
+}, 200);
+
+// 6. ADMIN LIVE SOS ALERTS BOX - Inject into Admin page, no design change elsewhere
+// 6. ADMIN LIVE SOS ALERTS BOX - FORCED TO TOP OF ADMIN PAGE
+function injectAdminSos(){
+  if(document.getElementById('adminSosAlerts')) return;
+  let page = document.getElementById('page-admin') || document.querySelector('[id*="admin"]');
+  if(!page) return;
+  let div = document.createElement('div');
+  div.innerHTML = '<div style="background:#3a1a1a;border:2px solid #ff7a7a;border-radius:14px;padding:14px;margin:12px;"><b style="color:#ff9a9a;font-size:14px;">🚨 LIVE SOS ALERTS - SILENT CLOUD</b><div id="adminSosAlerts" style="font-size:12px;line-height:1.7;margin-top:8px;">Loading... Tap Refresh</div><button class="btn-dark" onclick="adminLoadSos()">🔄 Refresh SOS Alerts</button><button class="btn-dark" onclick="testCloudSos()">🧪 Test Cloud</button></div>';
+  page.prepend(div);
+}
+window.testCloudSos = async function(){
+  try{
+    if(!window.FG_DB){ alert('Cloud not ready - FG_DB missing'); return; }
+    await window.FG_ADD(window.FG_COL(window.FG_DB,"sos_alerts"),{name:'TEST - Admin Check', phone:'0672739660', status:'ACTIVE - NEED HELP', time:new Date().toISOString(), timeText:new Date().toLocaleString(), source:'TEST BUTTON', battery:100, area:'Soshanguve', link:'https://maps.google.com/?q=-25.544,28.095'});
+    alert('Test SOS written to Cloud! Now tap Refresh.');
+    window.adminLoadSos();
+  }catch(e){ alert('Test failed: '+e.message); }
+};
+window.adminLoadSos=async function(){
+  try{
+    let el=document.getElementById('adminSosAlerts'); if(!el) return;
+    if(!window.FG_DB){ el.innerText='Cloud not ready - FG_DB missing.'; return; }
+    let snap=await window.FG_GET(window.FG_COL(window.FG_DB,"sos_alerts"));
+    let arr=[]; snap.forEach(d=>arr.push(d.data()));
+    arr=arr.sort((a,b)=>(b.time||'').localeCompare(a.time||'')).slice(0,10);
+    if(arr.length===0){ el.innerHTML='No SOS in Cloud yet - All safe ✅<br><small>WhatsApp SOS still works! If you got WhatsApp SOS but nothing here, SHAKE SOS is not writing to Cloud yet.</small>'; return; }
+    el.innerHTML=arr.map(s=>{
+      let isSafe=(s.status||'').includes('SAFE');
+      return '<div style="border:1px solid '+(isSafe?'#7aff9a':'#ff7a7a')+';border-radius:10px;padding:10px;margin:8px 0;background:#0f0f2a;"><b>'+(s.name||'Unknown')+' - '+(s.phone||'')+'</b><br><b style="color:'+(isSafe?'#7aff9a':'#ff7a7a')+';">'+(s.status||'')+'</b><br><small>'+(s.timeText||'')+' - '+(s.source||'')+' - Battery '+(s.battery||'')+'%</small><br><small>'+(s.area||'')+' '+(s.address||'')+'</small><br><a href="'+(s.link||'')+'" target="_blank" style="color:#7aff9a;font-weight:800;">📍 OPEN MAP - GO TO HER →</a></div>';
+    }).join('');
+  }catch(e){ let el=document.getElementById('adminSosAlerts'); if(el) el.innerText='Error: '+e.message; }
+};
+setInterval(function(){ injectAdminSos(); }, 2000);
+setTimeout(injectAdminSos, 1000);
+})();
+</script>
+<!-- ===== END ALL FIXES ===== -->
 </body></html>
